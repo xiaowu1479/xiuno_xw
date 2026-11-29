@@ -345,6 +345,39 @@ function post_format(&$post, $thread = NULL) {
 
 }
 
+// 修复采集器 / 复制粘贴带进来的不完整 HTML（截断的标签、未闭合的 div）
+// 典型场景：火车头采集的内容被截断在 "</div" 上（少了 ">"），
+// 浏览器会把这个残缺标签连同它后面的文字和 <div> 一起当成"结束标签的属性"吞掉，
+// 于是正文容器被提前闭合，整页结构错位。这里在入库前把它清理掉。
+function post_html_repair($s) {
+	if(!is_string($s) || $s === '') return $s;
+
+	// 1. 去掉行尾缺少 ">" 的残缺标签片段，如 "</div"
+	$s = preg_replace('#</?[a-zA-Z][a-zA-Z0-9]*[^<>\n]*$#m', '', $s);
+
+	// 2. 去掉开头多余的结束标签（采集区间从半个标签截断时会出现）
+	$s = preg_replace('#^((?:\s*?</(?:div|p|span|li|td|tr|table|section)\s*>\s*)+)#i', '', $s, 1);
+
+	// 3. 补齐 / 去掉多余的 div，保持 div 收支平衡，
+	//    否则内容里的 div 会提前闭合正文容器，导致后面的内容跑到容器外面
+	$open = preg_match_all('#<div\b#i', $s);
+	$close = preg_match_all('#</div\s*>#i', $s);
+	if($open > $close) {
+		$s .= str_repeat('</div>', $open - $close);
+	} elseif($close > $open) {
+		// 多余的结束标签通常出现在末尾（截断补全、采集区间错位），从后往前删
+		preg_match_all('#</div\s*>#i', $s, $mm, PREG_OFFSET_CAPTURE);
+		$need = $close - $open;
+		for($i = count($mm[0]) - 1; $i >= 0 && $need > 0; $i--, $need--) {
+			$pos = $mm[0][$i][1];
+			$len = strlen($mm[0][$i][0]);
+			$s = substr($s, 0, $pos).substr($s, $pos + $len);
+		}
+	}
+
+	return $s;
+}
+
 // 写入时格式化
 function post_message_fmt(&$arr, $gid) {
 	
@@ -352,6 +385,9 @@ function post_message_fmt(&$arr, $gid) {
 
 	// 超长内容截取
 	$arr['message'] = xn_substr($arr['message'], 0, 2028000);
+
+	// 修复采集来的残缺 HTML 标签（仅 HTML 类型）
+	empty($arr['doctype']) && $arr['message'] = post_html_repair($arr['message']);
 	
 	// 格式转换: 类型，0: html, 1: txt; 2: markdown; 3: ubb
 	$arr['message_fmt'] = htmlspecialchars($arr['message']);
