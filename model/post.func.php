@@ -345,34 +345,85 @@ function post_format(&$post, $thread = NULL) {
 
 }
 
-// 修复采集器 / 复制粘贴带进来的不完整 HTML（截断的标签、未闭合的 div）
-// 典型场景：火车头采集的内容被截断在 "</div" 上（少了 ">"），
-// 浏览器会把这个残缺标签连同它后面的文字和 <div> 一起当成"结束标签的属性"吞掉，
-// 于是正文容器被提前闭合，整页结构错位。这里在入库前把它清理掉。
+// 修复采集器 / 复制粘贴带进来的不完整 HTML
+// 采集内容的 HTML 不完整是常态，目标是：宁可把坏结构降级成可见文字，也不让页面结构塌掉
+// 分级策略（按"破坏半径"从大到小处理）：
+//   1. 未闭合的 <!-- / <script / <style / <textarea：破坏半径是后面整页，最优先处理
+//   2. 悬挂的 "<"（如截断在 "</div" 上）：破坏半径到下一个 ">"，转义成文字保留可见
+//   3. 标签栈不平衡：就地补齐，保留原有排版
+//   4. 出口强制闭合：无论前面怎么处理，末尾一定把未闭合标签补齐，结构必定完整
 function post_html_repair($s) {
 	if(!is_string($s) || $s === '') return $s;
 
-	// 1. 去掉行尾缺少 ">" 的残缺标签片段，如 "</div"
-	$s = preg_replace('#</?[a-zA-Z][a-zA-Z0-9]*[^<>\n]*$#m', '', $s);
+	// ---- 1. 未闭合的危险块 ----
 
-	// 2. 去掉开头多余的结束标签（采集区间从半个标签截断时会出现）
-	$s = preg_replace('#^((?:\s*?</(?:div|p|span|li|td|tr|table|section)\s*>\s*)+)#i', '', $s, 1);
+	// 1.1 未闭合的 <!-- 会把后面整页吞进注释，只转义起始符，后面的正文照常显示
+	if(substr_count($s, '<!--') > substr_count($s, '-->')) {
+		$pos = strrpos($s, '<!--');
+		$pos !== FALSE && $s = substr($s, 0, $pos).'&lt;!--'.substr($s, $pos + 4);
+	}
 
-	// 3. 补齐 / 去掉多余的 div，保持 div 收支平衡，
-	//    否则内容里的 div 会提前闭合正文容器，导致后面的内容跑到容器外面
-	$open = preg_match_all('#<div\b#i', $s);
-	$close = preg_match_all('#</div\s*>#i', $s);
-	if($open > $close) {
-		$s .= str_repeat('</div>', $open - $close);
-	} elseif($close > $open) {
-		// 多余的结束标签通常出现在末尾（截断补全、采集区间错位），从后往前删
-		preg_match_all('#</div\s*>#i', $s, $mm, PREG_OFFSET_CAPTURE);
-		$need = $close - $open;
-		for($i = count($mm[0]) - 1; $i >= 0 && $need > 0; $i--, $need--) {
-			$pos = $mm[0][$i][1];
-			$len = strlen($mm[0][$i][0]);
-			$s = substr($s, 0, $pos).substr($s, $pos + $len);
+	// 1.2 未闭合的 <script / <style 内部是代码，显示出来只会更糟，直接从它开始截断
+	foreach(array('script', 'style') as $tag) {
+		if(preg_match_all('#<'.$tag.'\b#i', $s) > preg_match_all('#</'.$tag.'\s*>#i', $s)) {
+			$pos = strripos($s, '<'.$tag);
+			$pos !== FALSE && $s = substr($s, 0, $pos);
 		}
+	}
+
+	// 1.3 未闭合的 <textarea> 内部是正文，转义起始符把文字放出来
+	if(preg_match_all('#<textarea\b#i', $s) > preg_match_all('#</textarea\s*>#i', $s)) {
+		$pos = stripos($s, '<textarea');
+		$pos !== FALSE && $s = substr($s, 0, $pos).'&lt;textarea'.substr($s, $pos + 9);
+	}
+
+	// ---- 2. 悬挂的 "<" ----
+	// 形如 "</div"、"<img src=x 被截断，后面直到下一个 "<" 都没有 ">" 收尾。
+	// 浏览器会一直等 ">"，把后续的真实 HTML 全吞成一个标签，这里转义成 "&lt;" 当文字显示。
+	if(preg_match_all('#<(?=/?[a-zA-Z])#', $s, $mm, PREG_OFFSET_CAPTURE)) {
+		$out = '';
+		$last = 0;
+		foreach($mm[0] as $m) {
+			$pos = $m[1];
+			$gt = strpos($s, '>', $pos + 1);
+			$lt = strpos($s, '<', $pos + 1);
+			// 下一个 "<" 抢在 ">" 前面（或干脆没有 ">"），判定为残缺标签
+			// 转义后的 "&lt;" 在浏览器里仍然显示成 "<"，视觉无损，所以宁可多转义
+			if($gt === FALSE || ($lt !== FALSE && $lt < $gt)) {
+				$out .= substr($s, $last, $pos - $last).'&lt;';
+				$last = $pos + 1;
+			}
+		}
+		$last > 0 && $s = $out.substr($s, $last);
+	}
+
+	// ---- 3. 标签栈平衡 ----
+	// 只跟必须显式闭合的标签；<p> <li> <td> 这类可省略闭合的交给浏览器，不平衡也不会外溢
+	static $balance_tags = array('div','blockquote','section','article','header','footer','aside','main','nav','figure','table','ul','ol','dl','form','pre','center','h1','h2','h3','h4','h5','h6','span','a','b','i','em','strong','font');
+	$stack = array();
+	$s = preg_replace_callback('#<(/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^<>"\']+|"[^"]*"|\'[^\']*\')*)>#', function($m) use (&$stack, $balance_tags) {
+		$tag = strtolower($m[2]);
+		if(!in_array($tag, $balance_tags, TRUE)) return $m[0];
+		if($m[1] !== '/') {
+			// 自闭合（如 <span/>）不入栈
+			if(substr(rtrim($m[3]), -1) === '/') return $m[0];
+			$stack[] = $tag;
+			return $m[0];
+		}
+		// 结束标签：栈里找不到同名项说明它多余，删掉，否则会提前关掉正文容器
+		$idx = -1;
+		for($i = count($stack) - 1; $i >= 0; $i--) {
+			if($stack[$i] === $tag) { $idx = $i; break; }
+		}
+		if($idx < 0) return '';
+		array_splice($stack, $idx);
+		return $m[0];
+	}, $s);
+
+	// ---- 4. 出口强制闭合 ----
+	// 走到这里还没闭合的，按栈逆序补齐。最坏结果只是内容少一点，结构一定完整
+	for($i = count($stack) - 1; $i >= 0; $i--) {
+		$s .= '</'.$stack[$i].'>';
 	}
 
 	return $s;
