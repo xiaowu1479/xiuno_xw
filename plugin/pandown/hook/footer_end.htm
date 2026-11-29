@@ -10,6 +10,12 @@ $full_display = $is_mobile || !empty($pandown_setting['pc_full']);
 $xinyue_on = !empty($pandown_setting['xinyue_enable'])
 	&& trim((string)(isset($pandown_setting['xinyue_url']) ? $pandown_setting['xinyue_url'] : '')) !== ''
 	&& trim((string)(isset($pandown_setting['xinyue_key']) ? $pandown_setting['xinyue_key'] : '')) !== '';
+// 幕布时长（秒）：后台可调，0 = 关闭幕布。老配置没有这个键时按 5 秒走，和默认表现一致。
+$veil_seconds = isset($pandown_setting['veil_seconds']) ? intval($pandown_setting['veil_seconds']) : 5;
+if($veil_seconds < 0) $veil_seconds = 0;
+if($veil_seconds > 10) $veil_seconds = 10;
+$veil_ms = $veil_seconds * 1000;
+$veil_on = $xinyue_on && $veil_ms > 0;
 ?>
 <!-- 网盘链接二维码弹窗 -->
 <div class="modal fade" id="pandown_qr_modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -22,12 +28,12 @@ $xinyue_on = !empty($pandown_setting['xinyue_enable'])
 				</button>
 			</div>
 			<div class="modal-body text-center" style="position:relative;">
-				<!-- 幕布：点击后盖住二维码与按钮，等转存结果（最晚 5 秒）。
-				     必须盖住整个 body 而不是只盖二维码，否则这 5 秒里点“复制链接”复制到的仍是原链接。 -->
+				<!-- 幕布：点击后盖住二维码与按钮，等转存结果（时长后台可调，默认 5 秒，0 关闭）。
+				     必须盖住整个 body 而不是只盖二维码，否则这几秒里点“复制链接”复制到的仍是原链接。 -->
 				<div id="pandown_qr_veil" class="pandown-veil" role="status" aria-live="polite" aria-hidden="true">
 					<div class="pandown-veil-spinner"></div>
 					<div class="pandown-veil-title">正在生成下载链接…</div>
-					<div class="pandown-veil-tip">请稍候，通常只需几秒</div>
+					<div class="pandown-veil-tip"><?php echo $veil_ms >= 3000 ? '请稍候，通常只需几秒' : '请稍候';?></div>
 				</div>
 				<div id="pandown_qr_loading" class="text-muted small mb-2" style="display:none;">正在获取最新链接…</div>
 				<img id="pandown_qr_image" src="" alt="二维码" style="max-width:280px;width:100%;height:auto;" />
@@ -58,11 +64,11 @@ $xinyue_on = !empty($pandown_setting['xinyue_enable'])
 <script>
 var pandownReqSeq = 0;
 
-// 幕布节奏：最快 0.6 秒、最晚 5 秒揭幕。
-// 结果提前回来就提前揭（不让人白等），5 秒还没回来就按原策略揭出原链接。
+// 幕布节奏：最快 0.6 秒、最晚 PANDOWN_VEIL_MAX（后台可调，默认 5 秒）揭幕。
+// 结果提前回来就提前揭（不让人白等），到点还没回来就按原策略揭出原链接。
 // 揭幕之后数据流与原来完全一致：晚到的结果依旧静默替换。
-var PANDOWN_VEIL_MAX = 5000;
-var PANDOWN_VEIL_MIN = 600;
+var PANDOWN_VEIL_MAX = <?php echo $veil_ms;?>;
+var PANDOWN_VEIL_MIN = Math.min(600, PANDOWN_VEIL_MAX);
 var pandownVeilStart = 0;
 var pandownVeilCapTimer = null;
 var pandownVeilHideTimer = null;
@@ -109,7 +115,7 @@ $(document).on('click', '.pandown-btn', function() {
 	$('#pandown_qr_url_display').text(url);
 	<?php endif; ?>
 	// 幕布在弹窗出现之前就铺好，避免先闪一下原二维码
-	var will_resolve = <?php echo $xinyue_on ? 'true' : 'false';?> && pid;
+	var will_resolve = <?php echo $veil_on ? 'true' : 'false';?> && pid;
 	if(will_resolve) pandownVeilShow();
 	// 兼容 Bootstrap 4（当前系统使用）与 Bootstrap 5 两种弹窗 API
 	var modalEl = document.getElementById('pandown_qr_modal');

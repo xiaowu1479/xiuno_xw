@@ -45,6 +45,13 @@
 							</td>
 						</tr>
 						<tr>
+							<th>幕布显示时间</th>
+							<td>
+								<input type="number" class="form-control" name="veil_seconds" min="0" max="10" value="<?php echo intval(isset($setting['veil_seconds']) ? $setting['veil_seconds'] : 5);?>">
+								<p class="text-muted small mb-0 mt-1">单位秒，默认 5。点击网盘按钮后先用「正在生成下载链接」盖住弹窗，转存结果回来立刻揭幕，超过这个时间还没回来就按原策略显示原链接。<b>填 0 关闭幕布</b>（恢复成点击即显示原链接、之后静默替换）。</p>
+							</td>
+						</tr>
+						<tr>
 							<th>二维码缓存</th>
 							<td>
 								<button type="button" class="btn btn-danger" id="btn_clear">立即清除所有二维码缓存</button>
