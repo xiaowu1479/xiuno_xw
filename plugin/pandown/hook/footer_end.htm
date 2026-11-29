@@ -3,7 +3,13 @@
 $is_mobile = preg_match('/(android|iphone|ipad|ipod|mobile|blackberry|iemobile|opera mini|windows phone)/i', $_SERVER['HTTP_USER_AGENT'] ?? '');
 // PC端是否也显示完整弹窗（链接、打开、复制按钮）
 $pandown_setting = setting_get('pandown_setting');
+if(!is_array($pandown_setting)) $pandown_setting = array();
 $full_display = $is_mobile || !empty($pandown_setting['pc_full']);
+// 只有真正会走异步转存时才加幕布：没开转存、或地址/密钥没配好，点击后不会有人回来，
+// 加了幕布只会让用户白等一次最小展示时间。
+$xinyue_on = !empty($pandown_setting['xinyue_enable'])
+	&& trim((string)(isset($pandown_setting['xinyue_url']) ? $pandown_setting['xinyue_url'] : '')) !== ''
+	&& trim((string)(isset($pandown_setting['xinyue_key']) ? $pandown_setting['xinyue_key'] : '')) !== '';
 ?>
 <!-- 网盘链接二维码弹窗 -->
 <div class="modal fade" id="pandown_qr_modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -15,7 +21,14 @@ $full_display = $is_mobile || !empty($pandown_setting['pc_full']);
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
-			<div class="modal-body text-center">
+			<div class="modal-body text-center" style="position:relative;">
+				<!-- 幕布：点击后盖住二维码与按钮，等转存结果（最晚 5 秒）。
+				     必须盖住整个 body 而不是只盖二维码，否则这 5 秒里点“复制链接”复制到的仍是原链接。 -->
+				<div id="pandown_qr_veil" class="pandown-veil" role="status" aria-live="polite" aria-hidden="true">
+					<div class="pandown-veil-spinner"></div>
+					<div class="pandown-veil-title">正在生成下载链接…</div>
+					<div class="pandown-veil-tip">请稍候，通常只需几秒</div>
+				</div>
 				<div id="pandown_qr_loading" class="text-muted small mb-2" style="display:none;">正在获取最新链接…</div>
 				<img id="pandown_qr_image" src="" alt="二维码" style="max-width:280px;width:100%;height:auto;" />
 				<?php if($full_display): ?>
@@ -32,8 +45,56 @@ $full_display = $is_mobile || !empty($pandown_setting['pc_full']);
 	</div>
 </div>
 
+<style>
+.pandown-veil{position:absolute;left:0;top:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:0 0 6px 6px;opacity:0;visibility:hidden;transition:opacity .18s ease;}
+.pandown-veil.show{opacity:1;visibility:visible;}
+.pandown-veil-spinner{width:34px;height:34px;margin-bottom:14px;border:3px solid #e5e7eb;border-top-color:#3b82f6;border-radius:50%;animation:pandown-veil-spin .8s linear infinite;}
+.pandown-veil-title{font-size:14px;color:#374151;}
+.pandown-veil-tip{margin-top:6px;font-size:12px;color:#9ca3af;}
+@keyframes pandown-veil-spin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion: reduce){.pandown-veil-spinner{animation-duration:2.4s;}}
+</style>
+
 <script>
 var pandownReqSeq = 0;
+
+// 幕布节奏：最快 0.6 秒、最晚 5 秒揭幕。
+// 结果提前回来就提前揭（不让人白等），5 秒还没回来就按原策略揭出原链接。
+// 揭幕之后数据流与原来完全一致：晚到的结果依旧静默替换。
+var PANDOWN_VEIL_MAX = 5000;
+var PANDOWN_VEIL_MIN = 600;
+var pandownVeilStart = 0;
+var pandownVeilCapTimer = null;
+var pandownVeilHideTimer = null;
+var pandownVeilHidden = true;
+
+function pandownVeilShow() {
+	var veil = document.getElementById('pandown_qr_veil');
+	if(!veil) return;
+	clearTimeout(pandownVeilCapTimer);
+	clearTimeout(pandownVeilHideTimer);
+	pandownVeilHidden = false;
+	pandownVeilStart = new Date().getTime();
+	veil.className = 'pandown-veil show';
+	veil.setAttribute('aria-hidden', 'false');
+	pandownVeilCapTimer = setTimeout(pandownVeilHide, PANDOWN_VEIL_MAX);
+}
+
+function pandownVeilHide() {
+	if(pandownVeilHidden) return;
+	pandownVeilHidden = true;
+	var veil = document.getElementById('pandown_qr_veil');
+	if(!veil) return;
+	// 转存秒回时别让幕布只闪一下，至少停留 PANDOWN_VEIL_MIN
+	var elapsed = new Date().getTime() - pandownVeilStart;
+	var delay = elapsed < PANDOWN_VEIL_MIN ? PANDOWN_VEIL_MIN - elapsed : 0;
+	clearTimeout(pandownVeilHideTimer);
+	pandownVeilHideTimer = setTimeout(function() {
+		veil.className = 'pandown-veil';
+		veil.setAttribute('aria-hidden', 'true');
+	}, delay);
+}
+
 $(document).on('click', '.pandown-btn', function() {
 	var $btn = $(this);
 	var url = $btn.data('url');
@@ -47,6 +108,9 @@ $(document).on('click', '.pandown-btn', function() {
 	<?php if($full_display): ?>
 	$('#pandown_qr_url_display').text(url);
 	<?php endif; ?>
+	// 幕布在弹窗出现之前就铺好，避免先闪一下原二维码
+	var will_resolve = <?php echo $xinyue_on ? 'true' : 'false';?> && pid;
+	if(will_resolve) pandownVeilShow();
 	// 兼容 Bootstrap 4（当前系统使用）与 Bootstrap 5 两种弹窗 API
 	var modalEl = document.getElementById('pandown_qr_modal');
 	if (modalEl) {
@@ -62,7 +126,6 @@ $(document).on('click', '.pandown-btn', function() {
 	}
 
 	// 服务端异步转存：成功则换成新链接并静默替换，失败则保留原来的二维码。
-	// 转存期间不要藏起原二维码，否则慢的时候用户会长时间看到空白。
 	if(!pid) return false;
 	var seq = ++pandownReqSeq;
 	$('#pandown_qr_loading').show();
@@ -87,9 +150,23 @@ $(document).on('click', '.pandown-btn', function() {
 	}).always(function() {
 		if(seq !== pandownReqSeq) return;
 		$('#pandown_qr_loading').hide();
+		// 请求结束（无论成败）就揭幕；若此刻已过 5 秒，pandownVeilHide 会直接返回，不会重复动作
+		pandownVeilHide();
 		// 未转存成功时保持原链接（弹窗打开时已经设置好了），无需任何回退动作
 	});
 	return false;
+});
+
+// 关掉弹窗时收掉幕布并停表，下次打开从干净状态开始（后台请求照旧跑完）
+$(document).on('hidden.bs.modal', '#pandown_qr_modal', function() {
+	clearTimeout(pandownVeilCapTimer);
+	clearTimeout(pandownVeilHideTimer);
+	pandownVeilHidden = true;
+	var veil = document.getElementById('pandown_qr_veil');
+	if(veil) {
+		veil.className = 'pandown-veil';
+		veil.setAttribute('aria-hidden', 'true');
+	}
 });
 
 <?php if($full_display): ?>
