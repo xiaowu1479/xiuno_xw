@@ -1,5 +1,16 @@
 # 更新日志
 
+### v1.8.34 (2026-12-12)
+
+**发行包瘦身与安全清理：一次性脚本、内部文档、未引用静态资源不再随包发布**
+
+- 收紧 `.gitattributes` 打包规则，`tool/` 目录按 `/**` 整目录排除：`merge.php`、`bs4.php`、`dx*_to_xn4.php`、`xn*_to_xn4.php`、`png2jpg.php`、`save_remote_image.php`、`auto_add_hook.php`、`stat_diag.php` 等 11 个无访问控制的一次性维护/迁移/诊断脚本不再进发行包（此前放在站点根目录，被扫描到就可能直接执行）
+- 仓库元数据与内部文档不再打包：`.gitattributes`、`.gitignore`、`AGENTS.md`
+- 安装器开发辅助脚本不再打包：`install/gen_post.php`、`install/alter.sql`（后者为上游 v4 遗留，全仓零引用）
+- 移除 10 个全仓无引用的历史静态资源（约 0.97MB）：`view/js/jquery-3.3.1.js`、`view/js/vue.js`、`view/js/bootstrap.bundle.js`、`view/js/upload.js`、`view/font/FontAwesome.otf`、`view/img/logo1.png`、`view/img/water-small-xiuno.png`、`view/img/water-small-xiuno.psd`、`view/img/favicon1.ico`、`view/css/bootstrap-umeditor.css`
+- 运行时文件未动：入口、model/route/view/admin/lang/xiunophp/plugin/install、`conf/conf.default.php`、`tmp/`/`log/`/`upload/` 空目录占位、`docs/`、LICENSE/README/INSTALL/UPGRADE 均照旧打包
+- 无代码改动，升级方式与以往一致；GitHub 早期 Release 附件仍含旧内容，请以本版附件为准
+
 ### v1.8.33 (2026-11-29)
 
 **网盘插件：幕布时长可后台调节（0–10 秒，填 0 关闭）**

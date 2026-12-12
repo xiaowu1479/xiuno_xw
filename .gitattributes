@@ -26,10 +26,31 @@
 #   png2jpg.php / save_remote_image.php（批量处理附件，线上误触会被刷）
 #   stat_diag.php（带 token 的诊断脚本）
 # 需要时从 GitHub 单独下载，不要放在生产站根目录。
-/tool/*.php export-ignore
-
-# 保留 tool/*.sql（数据库升级/迁移语句，需要时手动执行，无被调用风险）
+# 用 /** 而不是 /*.php，将来 tool/ 下建子目录也不会漏。
+/tool/** export-ignore
 
 # ---------- 安装器里的开发辅助脚本 ----------
 # gen_post.php 顶部有 exit; 防护，属于开发期批量生成演示数据用
 /install/gen_post.php export-ignore
+# alter.sql 是上游 v4 遗留的增量结构，install/upgrade.sql 已覆盖，全仓零引用
+/install/alter.sql export-ignore
+
+# ---------- 未被任何模板/脚本引用的历史静态资源 ----------
+# 均经全仓 grep 确认无引用；只排除出包，文件仍留在仓库，确认无第三方主题依赖后再删
+# 前台实际用 jquery-3.5.1.min.js，此 3.3.1 无人引用
+/view/js/jquery-3.3.1.js export-ignore
+# 全仓无引用
+/view/js/vue.js export-ignore
+# 前台用 bootstrap.min.js，bundle 版无人引用
+/view/js/bootstrap.bundle.js export-ignore
+# 上传逻辑已在 pandown/bbs.js
+/view/js/upload.js export-ignore
+# 字体走 fontawesome-webfont.*
+/view/font/FontAwesome.otf export-ignore
+/view/img/logo1.png export-ignore
+/view/img/water-small-xiuno.png export-ignore
+# 设计源文件，不该进包
+/view/img/water-small-xiuno.psd export-ignore
+/view/img/favicon1.ico export-ignore
+# 对应插件 xn_umeditor 已不在仓库
+/view/css/bootstrap-umeditor.css export-ignore
