@@ -1,0 +1,24 @@
+<?php /* 后台夜间模式：尽早设置 <html data-theme>，避免深色用户先闪一下浅色（FOUC）。
+         取值顺序：URL 参数 theme=dark|light|auto → localStorage(xw_admin_theme) → 跟随系统偏好。
+         与前台夜间模式互不影响（前台用的是 xw_theme）。 */ ?>
+<script>
+(function () {
+	var t = '';
+	try {
+		var ls = window.localStorage;
+		var m = /[?&]theme=(dark|light|auto)\b/.exec(location.search);
+		if (m && m[1] === 'auto') {
+			ls.removeItem('xw_admin_theme');
+		} else if (m) {
+			ls.setItem('xw_admin_theme', m[1]);
+			t = m[1];
+		} else {
+			t = ls.getItem('xw_admin_theme') || '';
+		}
+	} catch (e) {}
+	if (t !== 'dark' && t !== 'light') {
+		t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+	}
+	document.documentElement.setAttribute('data-theme', t);
+})();
+</script>

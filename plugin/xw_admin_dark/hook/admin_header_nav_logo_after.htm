@@ -1,0 +1,3 @@
+<?php /* 后台夜间模式切换按钮（手机端：折叠菜单外，始终可见；图标由 dark.css 按 data-theme 自动切换） */ ?>
+<?php isset($admin_theme_toggle_title) OR $admin_theme_toggle_title = htmlspecialchars(lang('theme_toggle'), ENT_QUOTES); ?>
+<a class="navbar-brand d-md-none xw-admin-theme-toggle" href="javascript:;" role="button" title="<?php echo $admin_theme_toggle_title;?>" aria-label="<?php echo $admin_theme_toggle_title;?>"><i class="icon-moon-o"></i><i class="icon-sun-o"></i></a>

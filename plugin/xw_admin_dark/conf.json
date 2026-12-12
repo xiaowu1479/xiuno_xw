@@ -1,0 +1,11 @@
+{
+    "name": "后台夜间模式",
+    "brief": "给后台管理面板加一套深色主题：默认跟随系统深浅色偏好，也可在导航栏点按钮手动切换（日间 / 夜间），偏好保存在浏览器 localStorage。只影响后台（/admin/），与前台夜间模式互不影响。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "overwrites_rank": [],
+    "dependencies": []
+}

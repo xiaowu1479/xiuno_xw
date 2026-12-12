@@ -1,0 +1,42 @@
+<?php /* 后台夜间模式切换：点一下在 日间 / 夜间 之间翻转；写入 localStorage(xw_admin_theme)，
+         图标与配色由 dark.css 按 <html data-theme> 自动切换 */ ?>
+<script>
+(function () {
+	var KEY = 'xw_admin_theme';
+	var MODE = {
+		light: '<?php echo addslashes(lang('theme_mode_light'));?>',
+		dark: '<?php echo addslashes(lang('theme_mode_dark'));?>'
+	};
+	var BASE = '<?php echo addslashes(lang('theme_toggle'));?>';
+
+	function cur() {
+		return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+	}
+	function sync() {
+		var m = cur();
+		var txt = (m === 'dark' ? MODE.dark : MODE.light) + ' ｜ ' + BASE;
+		var els = document.querySelectorAll('.xw-admin-theme-toggle');
+		for (var i = 0; i < els.length; i++) {
+			els[i].setAttribute('title', txt);
+			els[i].setAttribute('aria-label', txt);
+		}
+	}
+
+	document.addEventListener('click', function (e) {
+		var el = e.target;
+		while (el && el.parentNode) {
+			if (el.classList && el.classList.contains('xw-admin-theme-toggle')) {
+				var next = cur() === 'dark' ? 'light' : 'dark';
+				document.documentElement.setAttribute('data-theme', next);
+				try { localStorage.setItem(KEY, next); } catch (err) {}
+				sync();
+				if (e.preventDefault) e.preventDefault();
+				return false;
+			}
+			el = el.parentNode;
+		}
+	}, false);
+
+	sync();
+})();
+</script>

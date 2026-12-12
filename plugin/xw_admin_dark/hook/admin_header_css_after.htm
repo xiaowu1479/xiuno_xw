@@ -1,0 +1,3 @@
+<?php /* 后台夜间模式样式：放在 Bootstrap / admin.css 之后，才能盖住浅色主题；filemtime 破浏览器缓存 */ ?>
+<?php $xw_admin_dark_css = '../plugin/xw_admin_dark/view/css/dark.css?v='.(@filemtime(APP_PATH.'plugin/xw_admin_dark/view/css/dark.css') ?: 1); ?>
+<link rel="stylesheet" href="<?php echo $xw_admin_dark_css;?>">

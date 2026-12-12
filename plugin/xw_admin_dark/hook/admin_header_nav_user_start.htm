@@ -1,0 +1,3 @@
+<?php /* 后台夜间模式切换按钮（PC 端：右侧用户菜单里，小屏由折叠菜单外那处负责） */ ?>
+<?php isset($admin_theme_toggle_title) OR $admin_theme_toggle_title = htmlspecialchars(lang('theme_toggle'), ENT_QUOTES); ?>
+<li class="nav-item d-none d-md-block xw-admin-theme-toggle"><a class="nav-link" href="javascript:;" role="button" title="<?php echo $admin_theme_toggle_title;?>" aria-label="<?php echo $admin_theme_toggle_title;?>"><i class="icon-moon-o"></i><i class="icon-sun-o"></i></a></li>
