@@ -1,2 +1,35 @@
-# 临时诊断脚本不随发行版打包（仍可通过 GitHub raw 下载）
-tool/stat_diag.php export-ignore
+# ============================================================
+# 发行版打包规则（git archive 会自动跳过带 export-ignore 的路径）
+#
+# 打包：git archive --format=tar.gz --output=xiuno_xw_vX.Y.Z.tar.gz HEAD
+#
+# 原则：
+#   1. 运行时必需（入口、model/route/view/admin/lang/xiunophp/plugin/install、
+#      conf/conf.default.php、upload 空目录占位、LICENSE/README/CHANGELOG 等）→ 打包
+#   2. 本地配置与用户数据（conf/conf.php、conf/smtp.conf.php、upload/attach|avatar|forum、
+#      tmp/、log/、backup/）→ 本来就不在仓库里，由 .gitignore 保证不会进包
+#   3. 仓库元数据、内部文档、一次性脚本 → 用下面的 export-ignore 排除
+# ============================================================
+
+# ---------- 仓库元数据（对使用者无意义） ----------
+/.gitattributes export-ignore
+/.gitignore export-ignore
+
+# ---------- 内部开发文档（README/CHANGELOG/INSTALL/UPGRADE/docs 仍会打包） ----------
+/AGENTS.md export-ignore
+
+# ---------- tool/ 下的脚本一律不打包 ----------
+# 这些是一次性维护/迁移/诊断脚本，没有访问控制，放在线上目录里被扫描到就可能被执行：
+#   merge.php（重新生成 xiunophp.min.php，跑错会导致全站 500）
+#   auto_add_hook.php / bs4.php（开发期一次性脚本）
+#   dx*_to_xn4.php / xn*_to_xn4.php（论坛迁移转换，用完即弃）
+#   png2jpg.php / save_remote_image.php（批量处理附件，线上误触会被刷）
+#   stat_diag.php（带 token 的诊断脚本）
+# 需要时从 GitHub 单独下载，不要放在生产站根目录。
+/tool/*.php export-ignore
+
+# 保留 tool/*.sql（数据库升级/迁移语句，需要时手动执行，无被调用风险）
+
+# ---------- 安装器里的开发辅助脚本 ----------
+# gen_post.php 顶部有 exit; 防护，属于开发期批量生成演示数据用
+/install/gen_post.php export-ignore
