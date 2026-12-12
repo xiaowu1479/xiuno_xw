@@ -40,6 +40,7 @@ return array(
 	'admin_update_notes'=>'更新說明',
 	'admin_update_error'=>'無法連接更新伺服器，請檢查網路後重試',
 	'admin_update_download'=>'下載原始碼',
+	'admin_update_source_note'=>'此版本未提供發行包，將下載原始碼並自動剔除開發檔案',
 	'admin_update_github'=>'GitHub 頁面',
 	'admin_update_auto'=>'一鍵自動更新',
 	'admin_update_confirm'=>'確定要自動更新到最新版嗎？系統會自動備份資料並覆蓋主程式檔案，期間請勿關閉頁面。',

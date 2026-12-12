@@ -37,6 +37,7 @@ return array(
 	'admin_update_notes'=>'更新说明',
 	'admin_update_error'=>'无法连接更新服务器，请检查网络后重试',
 	'admin_update_download'=>'下载源码',
+	'admin_update_source_note'=>'该版本未提供发行包，将下载源码包并自动剔除开发文件',
 	'admin_update_github'=>'GitHub 页面',
 	'admin_update_auto'=>'一键自动更新',
 	'admin_update_confirm'=>'确定要自动更新到最新版吗？系统会自动备份数据并覆盖主程序文件，期间请勿关闭页面。',

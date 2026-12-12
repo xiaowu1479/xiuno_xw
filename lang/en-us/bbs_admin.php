@@ -40,6 +40,7 @@ return array(
 	'admin_update_notes'=>'Release Notes',
 	'admin_update_error'=>'Unable to connect to update server, please check your network and try again',
 	'admin_update_download'=>'Download Source',
+	'admin_update_source_note'=>'No release asset for this version; the source archive will be used and dev files are stripped on install',
 	'admin_update_github'=>'GitHub Page',
 	'admin_update_auto'=>'One-click Auto Update',
 	'admin_update_confirm'=>'Do you really want to auto update to the latest version? The system will back up data and overwrite main program files, please keep this page open during the process.',

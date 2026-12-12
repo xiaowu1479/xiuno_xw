@@ -29,6 +29,9 @@
 					<div class="row">
 						<div class="col-sm-6">
 							<h5 class="mb-1"><?php echo lang('admin_update_latest_version');?>：<b><?php echo $upinfo['tag'];?></b></h5>
+							<?php if($upinfo['source'] == 'source') { ?>
+								<p class="text-grey small mb-2"><?php echo lang('admin_update_source_note');?></p>
+							<?php } ?>
 							<?php if(!empty($upinfo['name'])) { ?>
 								<p class="text-grey small mb-2"><?php echo $upinfo['name'];?></p>
 							<?php } ?>
@@ -37,7 +40,7 @@
 					<?php if(!empty($upinfo['latest'])) { ?>
 							<span class="badge badge-warning"><?php echo lang('admin_update_found');?></span>
 							<?php if(!empty($upinfo['download_url'])) { ?>
-								<a class="btn btn-warning btn-sm" href="<?php echo $upinfo['zipball_url'];?>" target="_blank"><?php echo lang('admin_update_download');?></a>
+								<a class="btn btn-warning btn-sm" href="<?php echo $upinfo['download_url'];?>" target="_blank"><?php echo lang('admin_update_download');?></a>
 								<form action="<?php echo url('other-update_do');?>" method="post" style="display:inline-block;margin:0;" onsubmit="return confirm('<?php echo lang('admin_update_confirm');?>');">
 									<?php echo csrf_token_hidden();?>
 									<button type="submit" class="btn btn-danger btn-sm"><?php echo lang('admin_update_auto');?></button>

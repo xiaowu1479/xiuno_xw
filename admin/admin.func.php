@@ -80,6 +80,8 @@ function admin_tab_active($arr, $active) {
 }
 
 // 检测远程最新版本 (XIUNO XW)
+// 首选 GitHub Release（附件 = 成品安装包）；仓库没有 Release 时退化为 tags 接口，
+// 按 version_compare 取最高版本 tag，下载该 tag 的源码包（安装时按排除清单过滤）。
 function admin_update_check($force = FALSE) {
 	global $conf;
 	$key = 'admin_update_check';
@@ -99,59 +101,104 @@ function admin_update_check($force = FALSE) {
 		'download_url' => '',	// 实际更新下载地址：附件优先，源码包兜底
 		'asset_name' => '',		// 命中的附件名（附件优先时非空）
 		'asset_size' => 0,		// 附件字节数（用于下载后完整性校验）
+		'source' => '',			// release = 发行版附件；source = tags/源码包
 	);
 	$url = empty($conf['update_check_url']) ? 'https://api.github.com/repos/xiaowu1479/xiuno_xw/releases/latest' : $conf['update_check_url'];
-	$opts = array(
-		'http' => array(
-			'method' => 'GET',
-			'timeout' => 5,
-			'header' => "User-Agent: XIUNO XW-Update-Check\r\nAccept: application/vnd.github+json\r\n",
-		),
-	);
-	$ctx = stream_context_create($opts);
-	$s = @file_get_contents($url, FALSE, $ctx);
-	$arr = array();
-	if($s !== FALSE) {
-		$arr = json_decode($s, TRUE);
-	}
-	// 无 Release 时（404），回退到 tags 接口，至少能拿到版本号
+	$arr = admin_update_http_json($url);
+	empty($arr) AND $arr = array();
+	// 无 Release 时（404 / 仓库还没建过发行版），回退到 tags 接口取最高版本
 	if(empty($arr['tag_name']) && strpos($url, 'releases/latest') !== FALSE) {
-		$url2 = substr($url, 0, strpos($url, '/releases/latest')).'/tags';
-		$s2 = @file_get_contents($url2, FALSE, $ctx);
-		if($s2 !== FALSE) {
-			$arr2 = json_decode($s2, TRUE);
-			if(!empty($arr2[0]['name'])) {
-				$arr = array('tag_name'=>$arr2[0]['name'], 'name'=>'', 'body'=>'', 'published_at'=>'', 'html_url'=>'https://github.com/xiaowu1479/xiuno_xw/releases', 'zipball_url'=>isset($arr2[0]['zipball_url']) ? $arr2[0]['zipball_url'] : '');
-			}
+		$tags_url = substr($url, 0, strpos($url, '/releases/latest')).'/tags';
+		$tag = admin_update_latest_tag($tags_url);
+		if(!empty($tag['name'])) {
+			$arr = array(
+				'tag_name' => $tag['name'],
+				'name' => '',
+				'body' => '',
+				'published_at' => '',
+				'html_url' => 'https://github.com/xiaowu1479/xiuno_xw/tags',
+				'zipball_url' => $tag['zipball_url'],
+			);
 		}
 	}
 	if(empty($arr['tag_name'])) {
 		$result['error'] = 1;
 	} else {
-			$tag = trim($arr['tag_name'], 'vV ');
-			$result['tag'] = $tag;
-			$result['name'] = empty($arr['name']) ? '' : $arr['name'];
-			$result['body'] = empty($arr['body']) ? '' : $arr['body'];
-			$result['published_at'] = empty($arr['published_at']) ? '' : substr($arr['published_at'], 0, 10);
-			$result['html_url'] = empty($arr['html_url']) ? '' : $arr['html_url'];
-			$result['zipball_url'] = empty($arr['zipball_url']) ? '' : $arr['zipball_url'];
-			$result['latest'] = version_compare($tag, $conf['version'], '>') ? 1 : 0;
-			// 下载源选择：附件（zip/tar.gz）优先，无附件则回退源码包
-			$result['download_url'] = $result['zipball_url'];
-			if(!empty($arr['assets']) && is_array($arr['assets'])) {
-				foreach($arr['assets'] as $_asset) {
-					$_name = empty($_asset['name']) ? '' : $_asset['name'];
-					if(preg_match('#\.(zip|tar\.gz|tgz)$#i', $_name) && !empty($_asset['browser_download_url'])) {
-						$result['download_url'] = $_asset['browser_download_url'];
-						$result['asset_name'] = $_name;
-						$result['asset_size'] = empty($_asset['size']) ? 0 : intval($_asset['size']);
-						break;
-					}
+		$tag = trim($arr['tag_name'], 'vV ');
+		$result['tag'] = $tag;
+		$result['name'] = empty($arr['name']) ? '' : $arr['name'];
+		$result['body'] = empty($arr['body']) ? '' : $arr['body'];
+		$result['published_at'] = empty($arr['published_at']) ? '' : substr($arr['published_at'], 0, 10);
+		$result['html_url'] = empty($arr['html_url']) ? '' : $arr['html_url'];
+		$result['zipball_url'] = empty($arr['zipball_url']) ? '' : $arr['zipball_url'];
+		$result['latest'] = version_compare($tag, $conf['version'], '>') ? 1 : 0;
+		// 下载源选择：附件（zip/tar.gz）优先，无附件则回退源码包
+		$result['download_url'] = $result['zipball_url'];
+		$result['source'] = 'source';
+		if(!empty($arr['assets']) && is_array($arr['assets'])) {
+			foreach($arr['assets'] as $_asset) {
+				$_name = empty($_asset['name']) ? '' : $_asset['name'];
+				if(preg_match('#\.(zip|tar\.gz|tgz)$#i', $_name) && !empty($_asset['browser_download_url'])) {
+					$result['download_url'] = $_asset['browser_download_url'];
+					$result['asset_name'] = $_name;
+					$result['asset_size'] = empty($_asset['size']) ? 0 : intval($_asset['size']);
+					$result['source'] = 'release';
+					break;
 				}
 			}
+		}
 	}
 	cache_set($key, $result, 3600);
 	return $result;
+}
+
+// 请求 GitHub API 并解析 JSON（失败返回 NULL；超时与旧行为一致，5 秒）
+function admin_update_http_json($url, $timeout = 5) {
+	$opts = array(
+		'http' => array(
+			'method' => 'GET',
+			'timeout' => $timeout,
+			'header' => "User-Agent: XIUNO XW-Update-Check\r\nAccept: application/vnd.github+json\r\n",
+		),
+	);
+	$s = @file_get_contents($url, FALSE, stream_context_create($opts));
+	if($s === FALSE || trim($s) === '') return NULL;
+	$arr = json_decode($s, TRUE);
+	return is_array($arr) ? $arr : NULL;
+}
+
+// 只认 vX.Y.Z / X.Y.Z 这类版本 tag，忽略实验性或分支式 tag
+function admin_update_is_version_tag($name) {
+	return (bool)preg_match('/^v?\d+(?:\.\d+){1,3}$/i', trim($name));
+}
+
+// 从 tags 列表里挑最高版本（纯函数，便于单测；不依赖接口返回顺序）
+function admin_update_pick_tag($tags) {
+	$best = NULL;
+	$bestver = NULL;
+	foreach($tags as $t) {
+		if(empty($t['name']) || !admin_update_is_version_tag($t['name'])) continue;
+		$ver = trim($t['name'], 'vV ');
+		if($bestver === NULL || version_compare($ver, $bestver, '>')) {
+			$bestver = $ver;
+			$best = array('name' => $t['name'], 'zipball_url' => empty($t['zipball_url']) ? '' : $t['zipball_url']);
+		}
+	}
+	return $best;
+}
+
+// 分页拉取 tags（每页 100 条，最多 $maxpages 页），交给 admin_update_pick_tag 取最高版本
+// 返回 array('name'=>tag 名, 'zipball_url'=>源码包地址)；取不到返回 NULL
+function admin_update_latest_tag($tags_url, $maxpages = 10) {
+	$all = array();
+	$sep = strpos($tags_url, '?') === FALSE ? '?' : '&';
+	for($page = 1; $page <= $maxpages; $page++) {
+		$arr = admin_update_http_json($tags_url.$sep.'per_page=100&page='.$page);
+		if(empty($arr)) break;
+		$all = array_merge($all, $arr);
+		if(count($arr) < 100) break;	// 不足一页 = 最后一页
+	}
+	return admin_update_pick_tag($all);
 }
 
 // 一键自动更新 (XIUNO XW)：下载 -> 校验 -> 备份 -> 解压 -> 覆盖 -> 清缓存
@@ -242,13 +289,16 @@ function admin_update_do() {
 	}
 
 	// 7. 覆盖主程序文件（保留配置/上传/临时/日志；插件目录：发行版含插件才覆盖）
+	//    排除清单（tool/、AGENTS.md、开发用资源等）一律不落地：源码包里会带这些文件，
+	//    发行版附件本身已剔除，这里再兜一层，防止以后出现带源码包的发行版。
 	$skip_dirs = array('conf', 'upload', 'tmp', 'log', 'backup');
 	// 发行版 plugin 为空目录（无插件）时跳过，避免删除服务器已有插件
 	$_src_plugin = $srcdir.'plugin/';
 	if(!is_dir($_src_plugin) || empty(glob($_src_plugin.'*'))) {
 		$skip_dirs[] = 'plugin';
 	}
-	$cover_stat = admin_update_cover($srcdir, APP_PATH, $skip_dirs);
+	$update_ignore = xw_update_ignore_list();
+	$cover_stat = admin_update_cover($srcdir, APP_PATH, $skip_dirs, $update_ignore);
 	// 7.1 有文件写入失败：自动回滚到更新前的备份，绝不把站点留在半新半旧的状态
 	if(!empty($cover_stat['failed'])) {
 		admin_update_auto_rollback($backupdir, $cover_stat['added']);
@@ -259,6 +309,11 @@ function admin_update_do() {
 			'count' => count($cover_stat['failed']),
 			'files' => implode('<br>', array_slice($cover_stat['failed'], 0, 20)).(count($cover_stat['failed']) > 20 ? '<br>……' : ''),
 		)));
+	}
+
+	// 7.2 源码包安装（没有发行版附件）：清掉站点上旧包遗留的排除路径（tool/ 等）
+	if(empty($upinfo['asset_name'])) {
+		admin_update_purge_ignore(APP_PATH, $update_ignore);
 	}
 
 	// 7.5 执行数据库升级脚本
@@ -505,10 +560,70 @@ function admin_update_run_db_upgrade($srcdir) {
 	return array('ok' => empty($errors), 'msg' => $msg, 'executed' => $executed, 'skipped' => $skipped, 'errors' => $errors, 'details' => $details);
 }
 
-// 递归覆盖目录：$srcdir 下的文件合并到 $dstdir，跳过 $skip 目录（名）
+// 更新安装时一律排除的站点相对路径（末尾 / 表示整棵目录）
+// 源码包（GitHub zipball）不遵守 .gitattributes 的 export-ignore，里面带着
+// tool/ 迁移脚本、AGENTS.md、开发用静态资源，安装时必须剔除，避免装进线上可访问目录。
+function xw_update_ignore_list() {
+	return array(
+		// 开发/维护脚本与仓库元数据：绝不应该出现在线上
+		'tool/',
+		'AGENTS.md',
+		'.gitignore',
+		'.gitattributes',
+		// 装完即无用的安装残留
+		'install/gen_post.php',
+		'install/alter.sql',
+		// 未被引用的静态资源（与 .gitattributes 的 export-ignore 清单保持一致）
+		'view/js/jquery-3.3.1.js',
+		'view/js/vue.js',
+		'view/js/bootstrap.bundle.js',
+		'view/js/upload.js',
+		'view/font/FontAwesome.otf',
+		'view/img/logo1.png',
+		'view/img/water-small-xiuno.png',
+		'view/img/water-small-xiuno.psd',
+		'view/img/favicon1.ico',
+		'view/css/bootstrap-umeditor.css',
+	);
+}
+
+// 判断站点相对路径是否命中排除清单（目录规则按其前缀匹配）
+function admin_update_ignore_match($relpath, $ignore) {
+	$relpath = ltrim(str_replace('\\', '/', $relpath), '/');
+	foreach($ignore as $rule) {
+		if(substr($rule, -1) == '/') {
+			$dir = substr($rule, 0, -1);
+			if($relpath === $dir || strpos($relpath, $dir.'/') === 0) return TRUE;
+		} elseif($relpath === $rule) {
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+// 清除站点根下命中的排除路径（只在源码包安装时调用）：
+// 以前用源码包更新过的站点可能残留 tool/ 等，留着会被 HTTP 直接访问到。
+function admin_update_purge_ignore($dstdir, $ignore) {
+	$dstdir = rtrim(str_replace('\\', '/', $dstdir), '/').'/';
+	$removed = array();
+	foreach($ignore as $rule) {
+		$path = $dstdir.$rule;
+		if(is_dir($path)) {
+			rmdir_recusive($path, 0);
+			$removed[] = $rule;
+		} elseif(is_file($path)) {
+			@xn_unlink($path);
+			$removed[] = $rule;
+		}
+	}
+	return $removed;
+}
+
+// 递归覆盖目录：$srcdir 下的文件合并到 $dstdir，跳过 $skip 目录（名）；
+// $ignore 为站点相对路径排除清单（见 xw_update_ignore_list），$rel 为当前层相对路径
 // 返回 array('copied'=>被覆盖的文件, 'added'=>新增的文件, 'failed'=>写入失败的文件)
 // failed 为空表示全部成功；调用方应据此判断是否需要回滚
-function admin_update_cover($srcdir, $dstdir, $skip = array()) {
+function admin_update_cover($srcdir, $dstdir, $skip = array(), $ignore = array(), $rel = '') {
 	$stat = array('copied' => array(), 'added' => array(), 'failed' => array());
 	substr($srcdir, -1) != '/' AND $srcdir .= '/';
 	substr($dstdir, -1) != '/' AND $dstdir .= '/';
@@ -517,6 +632,8 @@ function admin_update_cover($srcdir, $dstdir, $skip = array()) {
 	while(FALSE !== ($file = readdir($dir))) {
 		if($file == '.' || $file == '..') continue;
 		if(in_array($file, $skip)) continue;
+		$relpath = $rel.$file;
+		if(!empty($ignore) && admin_update_ignore_match($relpath, $ignore)) continue;
 		$src = $srcdir.$file;
 		$dst = $dstdir.$file;
 		if(is_dir($src)) {
@@ -524,7 +641,7 @@ function admin_update_cover($srcdir, $dstdir, $skip = array()) {
 				$stat['failed'][] = $dst.'/';
 				continue;
 			}
-			$sub = admin_update_cover($src, $dst, $skip);
+			$sub = admin_update_cover($src, $dst, $skip, $ignore, $relpath.'/');
 			foreach($sub as $k => $v) $stat[$k] = array_merge($stat[$k], $v);
 		} else {
 			$isnew = !is_file($dst);

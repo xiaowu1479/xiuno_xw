@@ -30,10 +30,16 @@ Xiuno 会把带插件钩子的文件编译到 `tmp/`。源码或插件改动后�
 5. **打 tag 并推送**：
    - `git tag -a vX.Y.Z -m "vX.Y.Z: 摘要"`
    - `git push origin vX.Y.Z`
-6. **打包发行版**（只含已跟踪文件，自动排除本地 conf、tmp、log、upload 内容及未跟踪文件）：
+6. **打包发行版**（可选，推荐只给"最新版本"备一份成品包）：
    - `git archive --format=tar.gz --output=xiuno_xw_vX.Y.Z.tar.gz HEAD`
-   - 产物约 9-10MB，位于仓库根目录（已被 .gitignore 忽略，不会误提交）
-7. **创建 GitHub Release 并上传附件**（见下节）
+   - 产物约 3.4MB，位于仓库根目录（已被 .gitignore 忽略，不会误提交）
+   - `.gitattributes` 负责剔除 `tool/`、`AGENTS.md`、`.gitignore/.gitattributes`、`install/gen_post.php`、`install/alter.sql` 及未引用的静态资源
+7. **创建 GitHub Release 并上传附件**（可选，见下节）
+
+> 更新器（后台「其他 → 更新」）优先使用 Release 附件；某版本**只推 tag 不建 Release 也能发版**：
+> 检测会退化为 `tags` 接口，分页拉全部 tag 后按 `version_compare` 取最高版本，下载该 tag 的
+> 源码包安装（`admin_update_cover()` 按 `xw_update_ignore_list()` 过滤排除路径，并清理站点上
+> 残留的 `tool/` 等）。Release 附件只是"成品包"来源，不影响 tag 发版。
 
 ## 三、创建 GitHub Release（gh 未安装，用 REST API）
 
