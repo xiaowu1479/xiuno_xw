@@ -109,6 +109,11 @@
     border: 1px solid var(--bs-gray-800)
 }
 
+/* The sign-in panel provides its own borderless gradient card. */
+.dark-style .sg_sign.card {
+    border: none
+}
+
 .card:hover {
     box-shadow: none;
 }
