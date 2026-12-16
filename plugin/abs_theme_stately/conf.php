@@ -2739,7 +2739,7 @@ $data = array(
               'label' => '欢迎辞图片地址',
               'description' => '输入图片的网址包含“http(s)://”前缀。亦可输入相对路径。',
               'type' => 'text',
-              'default' => $HTTP_TYPE . str_replace('/admin', '', WEBSITE_DIR) . PLUGIN_DIR . 'view/img/cta_women-with-laptop-light.png'
+              'default' => PLUGIN_DIR . 'view/img/cta_women-with-laptop-light.png'
             ],
           ],
         ],
