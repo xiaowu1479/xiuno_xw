@@ -226,6 +226,32 @@ if(empty($action)) {
 				$r === FALSE AND $plugin_reset_failed++;
 			}
 		}
+		
+		// 全新安装不应恢复旧站更新备份里的插件状态
+		// plugin_restore_states_from_backup() 会在首次请求时按 backup/update_* 自愈插件状态，
+		// 若服务器上残留旧备份，刚清空的插件配置会被重新置为已安装/启用。
+		$backupdirs = glob(APP_PATH.'backup/update_*', GLOB_ONLYDIR);
+		if($backupdirs) {
+			$latest_backup = '';
+			foreach($backupdirs as $backupdir) {
+				if(!is_file($backupdir.'/update_info.txt')) continue;
+				if($latest_backup === '' || strcmp(basename($backupdir), basename($latest_backup)) > 0) {
+					$latest_backup = $backupdir;
+				}
+			}
+			if($latest_backup !== '') {
+				@file_put_contents(APP_PATH.'conf/plugin_state_restore.txt', basename($latest_backup));
+			}
+		}
+		
+		// 清除旧站/打包机器残留的编译缓存
+		// 插件状态重置后，tmp 中仍可能保留带插件钩子/覆盖模板的编译产物，
+		// 前台会继续渲染旧主题和旧插件，直到缓存被清理。这里安装完成前统一清空一次。
+		$tmp_gitkeep = is_file(APP_PATH.'tmp/.gitkeep');
+		plugin_clear_tmp_dir();
+		if($tmp_gitkeep && !is_file(APP_PATH.'tmp/.gitkeep')) {
+			@touch(APP_PATH.'tmp/.gitkeep');
+		}
 
 		$msg = lang('conguralation_installed');
 		if($plugin_reset_failed) {

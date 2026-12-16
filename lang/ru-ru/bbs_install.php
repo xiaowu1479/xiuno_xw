@@ -39,11 +39,11 @@ return array(
 	'admin_username' => 'Логин',
 	'admin_pw' => 'Пароль',
 	'installing_about_moment' => 'Установка, ожидайте...',
-	'license_title' => 'XIUNO XW 1.1.1 Лицензионное соглашение',
-	'license_content' => 'Thank you to choose XIUNO XW 1.1.1, a fork of Xiuno BBS 4.0.4, fully compatible with PHP 8.0 - 8.4, SMTP mail system upgraded, cache mechanism enhanced.',
+	'license_title' => 'XIUNO XW Лицензионное соглашение',
+	'license_content' => 'Thank you to choose XIUNO XW, a fork of Xiuno BBS 4.0.4, fully compatible with PHP 8.0 - 8.4, SMTP mail system upgraded, cache mechanism enhanced.',
 	'license_date' => 'Последнее обновление: August 21, 2026',
 	'agree_license_to_continue' => 'Принять лицензию и продолжить',
-	'install_title' => 'XIUNO XW 1.1.1 Мастер установки',
+	'install_title' => 'XIUNO XW Мастер установки',
 	'install_guide' => 'Мастер установки',
 
 	
