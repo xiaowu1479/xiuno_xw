@@ -1,7 +1,7 @@
 # Nginx 安全配置（可选加固）
 
 > 本文是**可选**加固项。v1.8.21 起，`nginx.htaccess` 已随发行版自动提供基础防护
-> （`conf/log/tmp/install/backup` 目录 403 + 编译产物防护头），**不需要任何服务器改动**。
+> （`conf/log/tmp/backup` 目录 403 + 编译产物防护头 + `install/` 安装后自动 403），**不需要任何服务器改动**。
 > 下面这些规则做的是 nginx.htaccess 做不到的部分，愿意手改服务器的用户可以加上。
 
 ## 1. 基础防护（v1.8.21 已自动提供，无需手工配置）
@@ -10,8 +10,16 @@
 `include .../nginx.htaccess;`，Xiuno 标准配置默认如此）：
 
 ```nginx
-if ($request_uri ~* "^/(conf|log|tmp|install)/") { return 403; }
+if ($request_uri ~* "^/(conf|log|backup)/") { return 403; }
+set $xw_install_deny 0;
+if (-f $document_root/conf/conf.php) { set $xw_install_deny 1; }
+set $xw_install_uri "${xw_install_deny}${request_uri}";
+if ($xw_install_uri ~* "^1/install") { return 403; }
 ```
+
+> `install/` 在尚未安装（`conf/conf.php` 不存在）时必须可以访问，否则全新部署会直接 403；
+> 安装完成后 `conf/conf.php` 已存在，规则会自动把 `/install/` 恢复为 403。
+> `install/index.php` 自身也会拦截已安装后的访问，作为第二层保护。
 
 同时所有编译产物（`tmp/*.php`、`tmp/model.min.php`）开头带防护头，直接经 URL
 访问返回 403。**如果更新后 `/tmp/model.min.php` 仍返回 200，说明 `tmp/` 未重编译**，
@@ -39,9 +47,11 @@ location ~ ^/upload/.*\.(php|phps|phtml|phar)$ { return 404; }
 location ^~ /conf/    { deny all; }
 location ^~ /log/     { deny all; }
 location ^~ /tmp/     { deny all; }
-location ^~ /install/ { deny all; }
 location ^~ /backup/  { deny all; }
 ```
+
+> 不要在 vhost 里额外配置 `location ^~ /install/ { deny all; }`：这个目录在全新安装前必须可访问，
+> 安装完成后 `nginx.htaccess` 和 `install/index.php` 已经会拦截它。
 
 > **为什么 `backup/` 最好手改**：`nginx.htaccess` 的 `if` 只能拦静态请求，而 `.php`
 > 会命中 `location ~ \.php` 正则、根本不进 `location /`。所以自动生效的规则挡住了

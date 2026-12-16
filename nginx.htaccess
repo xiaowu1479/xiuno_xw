@@ -1,9 +1,14 @@
-# 安全：禁止通过 URL 直接访问运行时目录（conf/log/tmp/install/backup）
+# 安全：禁止通过 URL 直接访问运行时目录（conf/log/tmp/backup）
 # - 静态文件（如 tmp/ 下编译出的 .htm 模板、log/php_error.log、backup/ 下的升级备份）由本条直接返回 403
 # - 例外：tmp/ 下主题/插件生成的 .css/.js 静态资源（主题按 URL 直接引用，禁掉会导致整站错位）
 # - .php 文件（如 tmp/model.min.php）由编译产物自带的 !defined('DEBUG') 防护头拦截
 # - PHP 代码读取这些目录走文件系统，不受影响；upload/ 附件下载不受影响
-if ($request_uri ~* "^/(conf|log|install|backup)/") { return 403; }
+# - install/ 仅在尚未安装（conf/conf.php 不存在）时放开，装好后自动恢复 403
+if ($request_uri ~* "^/(conf|log|backup)/") { return 403; }
 if ($request_uri ~* "^/tmp/(?!.*\.(css|js)(\?|$))") { return 403; }
+set $xw_install_deny 0;
+if (-f $document_root/conf/conf.php) { set $xw_install_deny 1; }
+set $xw_install_uri "${xw_install_deny}${request_uri}";
+if ($xw_install_uri ~* "^1/install") { return 403; }
 
 try_files $uri $uri/ /index.php?$query_string;

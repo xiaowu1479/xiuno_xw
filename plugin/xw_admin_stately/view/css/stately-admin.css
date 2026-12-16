@@ -713,6 +713,45 @@ body #body .input-group-text {
 	border-color: var(--xw-input-border);
 }
 
+/* ---------- 后台管理员登录 / 二次验证：只统一输入框与锁图标的边框 ---------- */
+body #body .xw-admin-login .input-group {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	overflow: hidden;
+	background: var(--xw-input-bg);
+	border: 1px solid var(--xw-input-border);
+	border-radius: 8px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body #body .xw-admin-login .input-group:focus-within {
+	border-color: var(--xw-primary);
+	box-shadow: 0 0 0 3px var(--xw-primary-soft);
+}
+
+body #body .xw-admin-login .input-group .input-group-prepend {
+	display: flex;
+}
+
+body #body .xw-admin-login .input-group .input-group-text {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--xw-muted);
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+}
+
+body #body .xw-admin-login .input-group .form-control {
+	flex: 1 1 auto;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none !important;
+}
+
 /* ---------- 分页 ---------- */
 body #body .pagination .page-link {
 	margin: 0 3px;
