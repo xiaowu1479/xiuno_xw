@@ -1,0 +1,46 @@
+<?php
+$till_thread_cover_setting = till_thread_cover_get_setting();
+if(!empty($till_thread_cover_setting['use_preset_css'])): ?>
+<style id="thread-cover-css">
+.till-cover-banner {
+    position: relative;
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .5rem;
+    overflow: hidden;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.till-cover-badge {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    z-index: 1;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    pointer-events: none;
+    user-select: none;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.till-cover-banner img {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+@media (max-width: 575.98px) {
+    .till-cover-banner img {
+        height: 160px;
+    }
+}
+</style>
+<?php endif; ?>

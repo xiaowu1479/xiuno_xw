@@ -14,15 +14,15 @@
  *   不会再出现「页面用 #3b82f6、站点用 #2d8cf0」这种两套蓝的问题。
  */
 #xw_navpage {
-	--xw-accent:    var(--primary, var(--xc-primary, #2d8cf0));
-	--xw-accent-bg: var(--xc-primary-bg, rgba(45, 140, 240, .14));
-	--xw-card:      var(--xc-card, #fff);
-	--xw-border:    var(--gray-200, var(--xc-border, #e5e6eb));
-	--xw-border-2:  var(--gray-300, var(--xc-border, #e5e6eb));
-	--xw-soft:      var(--gray-100, var(--xc-border-light, #f0f1f3));
-	--xw-text:      var(--gray-800, var(--xc-text, #1d2129));
-	--xw-text-2:    var(--gray-600, var(--xc-text-2, #4e5969));
-	--xw-text-3:    var(--gray-400, var(--xc-text-3, #86909c));
+	--xw-accent:    var(--bs-primary, var(--primary, var(--xc-primary, #2d8cf0)));
+	--xw-accent-bg: rgba(var(--bs-primary-rgb, 45, 140, 240), .12);
+	--xw-card:      rgba(255, 255, 255, .78);
+	--xw-border:    var(--bs-border-color, #e5e6eb);
+	--xw-border-2:  var(--bs-secondary-color, #adb5bd);
+	--xw-soft:      var(--bs-secondary-bg, #f0f1f3);
+	--xw-text:      var(--bs-body-color, #1d2129);
+	--xw-text-2:    var(--bs-secondary-color, #4e5969);
+	--xw-text-3:    var(--bs-tertiary-color, #86909c);
 	color: var(--xw-text);
 }
 
@@ -33,15 +33,15 @@
 #xw_navpage .xw-label { margin-top: 2px; font-size: 13px; color: var(--xw-text-3); }
 
 /* ---------- 搜索框（前端实时过滤，无需提交） ---------- */
-#xw_navpage .xw-search { position: relative; max-width: 520px; margin: 0 auto 14px; }
+#xw_navpage .xw-search { position: relative; max-width: 560px; margin: 0 auto 16px; }
 #xw_navpage .xw-search input {
 	width: 100%;
-	padding: 10px 40px 10px 38px;
+	padding: 11px 40px 11px 40px;
 	font-size: 14px;
 	color: var(--xw-text);
 	background: var(--xw-soft);
 	border: 1px solid var(--xw-border);
-	border-radius: 6px;
+	border-radius: 8px;
 	transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
 #xw_navpage .xw-search input::placeholder { color: var(--xw-text-3); }
@@ -66,7 +66,7 @@
 	padding: 6px 10px;
 	background: var(--xw-soft);
 	border: 1px solid var(--xw-border);
-	border-radius: 6px;
+	border-radius: 8px;
 	color: var(--xw-text-2);
 	text-decoration: none;
 	font-size: 13px;
@@ -104,7 +104,7 @@
 	font-size: 14px;
 	color: var(--xw-text-2);
 	text-decoration: none;
-	border-radius: 6px;
+	border-radius: 8px;
 	transition: background-color .15s, color .15s;
 }
 #xw_navpage .xw-cat-list a:hover { background: var(--xw-soft); color: var(--xw-text); text-decoration: none; }
@@ -172,3 +172,13 @@
 @media (max-width: 380px) {
 	#xw_navpage .xw-links { grid-template-columns: 1fr; }
 }
+
+/* ---------- XIUNO XW: dark mode aligns with Stately dark cards ---------- */
+html.dark-style #xw_navpage .xw-link-card { background: rgba(0, 44, 24, .6); border-color: #343a40; }
+html.dark-style #xw_navpage .xw-link-card:hover { border-color: rgba(255, 255, 255, .3); }
+html.dark-style #xw_navpage .xw-link-icon { background: rgba(255, 255, 255, .07); }
+html.dark-style #xw_navpage .xw-hot-item { background: rgba(0, 44, 24, .6); border-color: #343a40; }
+html.dark-style #xw_navpage .xw-hot-clicks { background: rgba(255, 255, 255, .08); }
+html.dark-style #xw_navpage .xw-search input { background: rgba(255, 255, 255, .04); border-color: #343a40; }
+html.dark-style #xw_navpage .xw-cat-list a:hover { background: rgba(255, 255, 255, .07); }
+html.dark-style #xw_navpage .xw-empty { background: rgba(0, 44, 24, .6); border-color: #343a40; }

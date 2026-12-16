@@ -1,0 +1,81 @@
+<?php !isset($user['avatar_url']) AND $user['avatar_url'] = ''; ?>
+<?php
+	$xw_admin_page_title = isset($header['title']) ? $header['title'] : lang('admin_page');
+	$xw_admin_conf = G('conf');
+	$xw_admin_route = G('route');
+	if($xw_admin_page_title == '' || $xw_admin_page_title == lang('admin_page') || $xw_admin_page_title == $xw_admin_conf['sitename']) {
+		if($xw_admin_route == 'index' || $xw_admin_route == '') {
+			$xw_admin_page_title = lang('admin_index');
+		} elseif(!empty($menu[$xw_admin_route]['text'])) {
+			$xw_admin_page_title = $menu[$xw_admin_route]['text'];
+		}
+	}
+?>
+
+<!--{hook admin_header_nav_start.htm}-->
+
+<div class="xw-admin-shell">
+	<aside class="xw-admin-sidebar" id="header">
+		<div class="xw-admin-brand-row">
+			<a class="navbar-brand xw-admin-brand" href="<?php echo $header['mobile_link'];?>">
+				<img src="../view/img/logo.png" class="logo-2 xw-admin-logo" alt="XIUNO XW">
+				<span class="xw-admin-brand-text">
+					<b>XIUNO XW</b>
+					<small><?php echo lang('admin_page');?></small>
+				</span>
+			</a>
+			<button type="button" class="xw-admin-sidebar-close d-lg-none" id="xw-admin-sidebar-close" aria-label="<?php echo lang('close');?>">
+				<i class="icon-remove"></i>
+			</button>
+			<!--{hook admin_header_nav_logo_after.htm}-->
+		</div>
+
+		<nav class="xw-admin-nav" id="nav">
+			<ul class="navbar-nav xw-admin-menu">
+				<!--{hook admin_header_nav_start.htm}-->
+
+				<li class="nav-item home">
+					<a class="nav-link" href="./"><i class="icon-home"></i> <?php echo lang('admin_index_page');?></a>
+				</li>
+				<?php foreach ($menu as $k=>$v) { ?>
+				<li class="nav-item nav-item-<?php echo $k;?>">
+					<a class="nav-link" href="<?php echo $v['url'];?>"><i class="<?php echo $v['icon'];?>"></i> <?php echo $v['text'];?></a>
+				</li>
+				<?php } ?>
+
+				<!--{hook admin_header_nav_end.htm}-->
+			</ul>
+		</nav>
+
+		<div class="xw-admin-sidebar-links">
+			<a class="xw-admin-sidebar-link" href="../"><i class="icon-home"></i> <?php echo lang('front_index_page');?></a>
+			<a class="xw-admin-sidebar-link" href="<?php echo url('index-logout');?>"><i class="icon-sign-out"></i> <?php echo lang('logout');?></a>
+		</div>
+	</aside>
+
+	<header class="xw-admin-topbar">
+		<button type="button" class="xw-admin-menu-toggle d-lg-none" id="xw-admin-menu-toggle" aria-controls="xw-admin-sidebar" aria-expanded="false" aria-label="<?php echo lang('toggler_menu');?>">
+			<span></span><span></span><span></span>
+		</button>
+		<div class="xw-admin-topbar-title">
+			<span class="xw-admin-topbar-brand">XIUNO XW</span>
+			<div class="xw-admin-topbar-page"><?php echo $xw_admin_page_title;?></div>
+		</div>
+		<div class="xw-admin-topbar-user">
+			<ul class="navbar-nav xw-admin-user-nav">
+				<!--{hook admin_header_nav_user_start.htm}-->
+				<li class="nav-item xw-admin-account">
+					<a class="nav-link" href="../<?php echo url('my');?>">
+						<img class="avatar-1 xw-admin-avatar" src="<?php echo (strpos($user['avatar_url'], '//') === FALSE ? '../' : '').$user['avatar_url'];?>">
+						<span class="xw-admin-username"><?php echo isset($user['username']) ? $user['username'] : '';?></span>
+					</a>
+				</li>
+				<!--{hook admin_header_nav_user_end.htm}-->
+			</ul>
+		</div>
+	</header>
+
+	<div class="xw-admin-overlay" id="xw-admin-overlay"></div>
+</div>
+
+<!--{hook admin_header_nav_footer.htm}-->

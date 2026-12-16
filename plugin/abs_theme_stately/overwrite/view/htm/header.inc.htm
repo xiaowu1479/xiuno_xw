@@ -1,0 +1,65 @@
+<?php include_once APP_PATH . 'plugin/abs_theme_stately/inc/nav_compat.php'; ?>
+<!--{hook stately_masthead.htm}-->
+
+<?php if(in_array($abs_theme_stately_setting['ui']['background']['style'],array('art_gridient','art_image'))): ?>
+<!--{hook stately_bg_art_decoration.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'special_StarryNight'): ?>
+<!--{hook stately_bg_art_StarryNight.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_figure'): ?>
+<!--{hook stately_bg_dynamic_dark_figure.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_light_figure_circle'): ?>
+<!--{hook stately_bg_dynamic_light_figure_circle.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_light_figure_square'): ?>
+<!--{hook stately_bg_dynamic_light_figure_square.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_meteor'): ?>
+<!--{hook stately_bg_dynamic_dark_meteor.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_light_antigravity'): ?>
+<!--{hook stately_bg_dynamic_light_antigravity.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_sky'): ?>
+<!--{hook stately_bg_dynamic_dark_sky.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_purple_particles_canvas'): ?>
+<!--{hook stately_bg_dynamic_dark_purple_particles_canvas.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_blue_particles_canvas'): ?>
+<!--{hook stately_bg_dynamic_dark_blue_particles_canvas.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_light_triangle'): ?>
+<!--{hook stately_bg_dynamic_light_triangle.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_stars'): ?>
+<!--{hook stately_bg_dynamic_dark_stars.htm}-->
+<?php endif; ?>
+
+<?php if($abs_theme_stately_setting['ui']['background']['style'] === 'dynamic_dark_waterpipe'): ?>
+<!--{hook stately_bg_dynamic_dark_waterpipe.htm}-->
+<?php endif; ?>
+
+<!--{hook header_sidebar_inc.htm}-->
+<div class="layout-page">
+	<?php include _include(APP_PATH . 'view/htm/header_nav.inc.htm'); ?>
+
+	<div class="content-wrapper" data-barba="container">
+		<!--{hook stately_cta_homepage_hero.htm}-->
+		
+		<!--{hook header_body_start.htm}-->
+		<main class="container flex-grow-1 container-p-y">
+			<!--{hook body_start.htm}-->

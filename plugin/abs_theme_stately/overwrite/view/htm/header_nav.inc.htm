@@ -1,0 +1,139 @@
+<nav class="<?= $abs_stetely_navbar_class ?>" id="layout-navbar">
+	<div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+		<a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+			<i class="la la-bars"></i>
+		</a>
+	</div>
+	<div class="navbar-nav-right d-flex align-items-center <?= $abs_stetely_navbar_collapse_class_suffix ?>" id="navbar-collapse">
+		<?php if (function_exists("xn_nav_menu")) : ?>
+			<div class="navbar-nav flex-row align-items-center ">
+				<!--{hook stately_navlogo_top.htm}-->
+				<!--{hook header_nav_page_title.htm}-->
+				<ul class="navbar-nav flex-row align-items-center ms-auto d-none d-xl-flex">
+				<?php if ($abs_theme_stately_setting['ui']['global']['navbar_style'] === 'horizontal') {
+					xn_nav_menu(
+						array(
+							'menu'            => 'primary_menu',
+							'container'       => false,
+							'menu_class'      => 'navbar-nav flex-row align-items-center ms-auto d-none d-xl-flex',
+							'item_class'      => 'nav-item',
+							'item_attr'       => '',
+							'icon_class'      => '',
+							'link_before'     => '',
+							'link_id'         => '',
+							'link_class'      => 'nav-link',
+							'link_attr'       => '',
+							'before'          => '',
+							'after'           => '',
+							'link_after'      => '',
+							'desc'            => 'span',
+							'desc_class'      => '',
+							'no_ul'           => true,
+							'no_li'           => false,
+							'_bs_version'     => 5,
+						)
+					);
+				} else {
+					if ($abs_theme_stately_setting['ui']['global']['show_top_left_menu']) {
+						xn_nav_menu(
+							array(
+								'menu'            => 'tertiary_menu',
+								'container'       => false,
+								'menu_class'      => 'navbar-nav flex-row align-items-center ms-auto d-none d-xl-flex',
+								'item_class'      => 'nav-item',
+								'item_attr'       => '',
+								'icon_class'      => '',
+								'link_before'     => '',
+								'link_id'         => '',
+								'link_class'      => 'nav-link',
+								'link_attr'       => '',
+								'before'          => '',
+								'after'           => '',
+								'link_after'      => '',
+								'desc'            => 'span',
+								'desc_class'      => '',
+								'no_ul'           => true,
+								'no_li'           => false,
+								'_bs_version'     => 5,
+							)
+						);
+					}
+				} //endif 
+				?>
+				<!--{hook header_nav_forum_end.htm}-->
+				</ul>
+			</div>
+			<ul class="navbar-nav flex-row align-items-center ms-auto">
+				<li class="nav-item d-none d-lg-block">
+					<a class="nav-link" href="#statelySearchModal" data-bs-toggle="modal" data-bs-target="#statelySearchModal" title="<?= lang('search') ?>">
+						<i class="icon-search"></i><span class="ms-1"><?= lang('search') ?></span>
+					</a>
+				</li>
+				<!--{hook header_nav_user_start.htm}-->
+				<li class="nav-item" id="statelyToggleThemeColorMode" title="切换颜色模式（点击切换）">
+					<a class="nav-link" href="javascript:void(0);"><i class="las la-sync nav-link-icon"></i><span class="d-none d-xl-inline ms-1">自动</span></a>
+				</li>
+				<!-- User -->
+				<?php if(!empty($uid)): ?>
+				<li class="nav-item username dropdown">
+					<a class="nav-link" id="stately_header_nav_user_menu" data-bs-toggle="dropdown" href="#" aria-expanded="false">
+						<img loading="lazy" decoding="async" class="img-fluid w-px-40 h-auto rounded-circle" src="<?php echo $user['avatar_url'];?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES); ?>">
+						<span class="d-none d-md-inline ms-2"><?php echo htmlspecialchars($user['username'], ENT_QUOTES); ?></span>
+						<i class="las la-angle-down ms-1"></i>
+					</a>
+					<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="stately_header_nav_user_menu">
+						<li><a class="dropdown-item" href="<?php echo url('my'); ?>"><i class="la la-home"></i> 我的主页</a></li>
+						<li><a class="dropdown-item" href="<?php echo url('my-thread'); ?>"><i class="la la-comments"></i> 我的帖子</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<?php if($gid == 1): ?>
+						<li><a class="dropdown-item" href="admin/" target="_blank"><i class="la la-cog"></i> <?php echo lang('admin_page');?></a></li>
+						<?php endif; ?>
+						<li><a class="dropdown-item text-danger" href="<?php echo url('user-logout'); ?>"><i class="la la-sign-out-alt"></i> <?php echo lang('logout');?></a></li>
+					</ul>
+				</li>
+				<?php else: ?>
+				<li class="nav-item"><a class="nav-link" href="<?php echo url('user-login'); ?>"><?php echo lang('login');?></a></li>
+				<li class="nav-item"><a class="nav-link" href="<?php echo url('user-create'); ?>"><?php echo lang('register');?></a></li>
+				<?php endif; ?>
+				<!--/ User -->
+			</ul>
+		<?php else : ?>
+			<!--{hook header_nav_legacy.htm}-->
+		<?php endif; ?>
+		<?php if ($abs_theme_stately_setting['global']['settings']['show_read_progress']) : ?>
+			<div class="read-progress-parent">
+				<div id="read-progress" class="read-progress"></div>
+			</div>
+		<?php endif; ?>
+	</div>
+</nav>
+<?php if (function_exists("xn_nav_menu") && $abs_theme_stately_setting['ui']['global']['show_appbar']) : ?>
+	<nav class="layout-appbar container-xxl navbar align-items-center bg-navbar-theme navbar-detached d-md-none" id="layout-appbar">
+		<?php
+		xn_nav_menu(
+			array(
+				'menu'            => 'appbar_menu',
+				'container'       => false,
+				'menu_class'      => 'navbar-nav w-100 flex-row align-items-center justify-content-between',
+				'item_class'      => 'nav-item',
+				'item_attr'       => '',
+				'icon_class'      => '',
+				'link_before'     => '',
+				'link_id'         => '',
+				'link_class'      => 'nav-link',
+				'link_attr'       => '',
+				'before'          => '',
+				'after'           => '',
+				'link_after'      => '',
+				'desc'            => 'span',
+				'desc_class'      => '',
+				'no_ul'           => false,
+				'no_li'           => false,
+				'_bs_version'     => 5,
+			)
+		);
+		?>
+	</nav>
+<?php endif; ?>
+
+

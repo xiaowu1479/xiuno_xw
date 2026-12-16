@@ -1,0 +1,8 @@
+<?php
+$till_thread_cover_setting = till_thread_cover_get_setting();
+if(!empty($till_thread_cover_setting['show_on_thread_page']) && isset($thread['cover']) && !empty($thread['cover'])): ?>
+<div class="till-cover-banner">
+    <img src="<?php echo htmlspecialchars($thread['cover'], ENT_QUOTES);?>" alt="<?php echo htmlspecialchars($thread['subject'], ENT_QUOTES);?>" />
+    <span class="till-cover-badge">封面</span>
+</div>
+<?php endif; ?>

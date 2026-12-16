@@ -1,0 +1,39 @@
+<div class="modal fade" id="statelySearchModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <h2 class="sr-only"><?= lang('search') ?></h2>
+            <section class="d-flex align-content-center p-lg-1">
+                <button type="button" class="close pl-2" data-bs-dismiss="modal" aria-label="Close" title="<?= lang('back') ?>" data-bs-toggle="tooltip">
+                    <span class="las la-angle-left" aria-hidden="true"></span>
+                </button>
+                <form action="<?= url('search');?>" id="header_search_form" class="media-body">
+                    <div class="input-group input-group-lg shadow-none">
+                        <input type="text" id="modalSearchInput" class="form-control form-control-lg border-0" name="keyword" placeholder="<?= $abs_theme_stately_setting['global']['search']['placeholder'] ?>">
+                        <div class="input-group-append">
+                            <button class="btn text-primary" type="submit" title="<?= lang('search') ?>" data-bs-toggle="tooltip"><i class="las la-search"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+            <?php if (!empty($abs_theme_stately_setting['global']['search']['hot_keywords'])): ?>
+            <section class="px-lg-1 pb-2">
+                <span class="text-muted small me-2"><i class="las la-fire text-danger"></i> 热门搜索</span>
+                <?php foreach (explode('|', $abs_theme_stately_setting['global']['search']['hot_keywords']) as $hot_keyword): ?>
+                    <?php if (trim($hot_keyword) === '') continue; ?>
+                    <a class="badge bg-label-primary me-1" href="<?= url('search-' . urlencode(trim($hot_keyword))) ?>"><?= htmlspecialchars(trim($hot_keyword)) ?></a>
+                <?php endforeach; ?>
+            </section>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('header_search_form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var keyword = document.getElementById('modalSearchInput').value.trim();
+    if(keyword.length > 0) {
+        window.location = xn.url('search-' + encodeURIComponent(keyword));
+    }
+    return false;
+});
+</script>

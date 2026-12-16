@@ -1,0 +1,82 @@
+<!--{hook stately_masthead.htm}-->
+<!--{hook user_create_start.htm}-->
+<?php switch($abs_theme_stately_setting['ui_style']['register']['style']): case 'v2_left': ?>
+<!--{hook stately_layout_register__v2_left.htm}-->
+<?php break; case 'v2_right': ?>
+<!--{hook stately_layout_register__v2_right.htm}-->
+<?php break; case 'v3': ?>
+<!--{hook stately_layout_register__v3.htm}-->
+<?php break; default: ?>
+<!--{hook stately_layout_register__v1.htm}-->
+<?php break; endswitch; ?>
+<!--{hook user_create_end.htm}-->
+<!--{hook stately_mastfoot.htm}-->
+<script src="<?= $conf['view_url'];?>js/md5.js"></script>
+<script id="register_js">
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var jsend = $('#sendcode');
+	var referer = '<?= http_referer(); ?>';
+	jsend.on('click', function () {
+		jform.reset();
+		jsend.button('loading');
+		var postdata = jform.serialize();
+		$.xpost(jsend.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				$('#code').focus();
+				var t = 60; // 倒计时
+				jsend.button('<?= lang('user_send_sucessfully');?> 60 ');
+				jsubmit.button('reset');
+				// 倒计时，重新发送
+				var handler = setInterval(function () {
+					jsend.button('<?= lang('user_send_sucessfully');?> ' + (--t) + ' ');
+					if (t == 0) {
+						clearInterval(handler);
+						jsend.button('reset');
+					}
+				}, 1000);
+			} else if (code < 0) {
+				$.alert(message, -1);
+				jsend.button('reset');
+			} else {
+				jform.find('[name="' + code + '"]').alert(message).focus();
+				jsend.button('reset');
+			}
+		});
+		return false;
+	});
+
+	jform.on('submit', function () {
+		var postdata = jform.serializeObject();
+		jsubmit.button('loading');
+		/* XIUNO XW 服务端 user_create() 负责 bcrypt 加密，前端必须提交明文密码 */
+		if (document.getElementById('terms_confirmed') !== null && !document.getElementById('terms_confirmed').checked) {
+
+				jform.find('[name="terms_confirmed"]').alert("请确保您阅读了网站规则").focus();
+				jsubmit.button('reset');
+				return false;
+			
+		}
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.button(message).delay(1000).location(referer);
+			} else {
+				if (xn.is_number(code)) {
+					alert(message);
+				} else {
+					jform.find('[name="' + code + '"]').alert(message).focus();
+				}
+				/* 服务端 captcha_check() 校验后会销毁 session 中的验证码，任何注册失败都必须换一张，否则下次提交必然提示验证码错误 */
+				var jcaptcha = jform.find('.captcha-img');
+				if (jcaptcha.length) {
+					jcaptcha.attr('src', '?captcha.htm&r=' + Math.random());
+					jform.find('[name="captcha"]').val('');
+				}
+				jsubmit.button('reset');
+			}
+		});
+		return false;
+	});
+
+</script>
+<!--{hook user_create_js.htm}-->

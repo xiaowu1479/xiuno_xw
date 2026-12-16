@@ -1,0 +1,15 @@
+{
+    "name": "后台 Stately 主题",
+    "brief": "参考前台 Stately 主题，给后台换成竖向侧栏 + 顶栏布局：左侧导航、顶部页面标题和用户区，背景、卡片、表单与按钮统一为绿色主题；支持移动端抽屉侧栏，并与后台夜间模式共存。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": {
+        "admin_header_css_after.htm": -10
+    },
+    "overwrites_rank": {
+        "admin/view/htm/header_nav.inc.htm": 10
+    },
+    "dependencies": []
+}

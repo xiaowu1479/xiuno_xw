@@ -314,3 +314,54 @@
     .xw-chat-msg-body { max-width: 85%; }
     .xw-chat-online-panel { right: .5rem; width: 200px; max-height: 60vh; }
 }
+
+/* ---------- XIUNO XW：对齐 Stately 主题（8px 圆角卡片、主题变量、深色模式自动跟随） ---------- */
+.xw-chat-wrap { max-width: none; margin: 0; padding: 0; }
+.xw-chat-layout {
+    height: calc(100vh - 170px);
+    min-height: 520px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .78);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.xw-chat-sidebar { width: 250px; background: rgba(67, 89, 113, .06); }
+.xw-chat-sidebar-head { padding: .95rem 1.1rem; }
+.xw-chat-sidebar-head h5 { font-size: 1rem; font-weight: 600; }
+.xw-chat-sidebar-body { padding: .6rem; }
+.xw-chat-sidebar-label { padding: .4rem .6rem .35rem; font-size: .72rem; letter-spacing: .08em; }
+.xw-chat-channel-item { padding: .55rem .65rem; border-radius: 8px; gap: .45rem; }
+.xw-chat-channel-item.active { background: var(--bs-primary); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+.xw-chat-header { padding: .95rem 1.15rem; gap: .65rem; }
+.xw-chat-header-title h6 { font-size: 1rem; font-weight: 600; }
+.xw-chat-header-title small { margin-top: .15rem; font-size: .8rem; }
+.xw-chat-online-badge { padding: .18rem .6rem; font-size: .76rem; }
+.xw-chat-messages { padding: 1.15rem 1.15rem .6rem; }
+.xw-chat-msg { margin-bottom: 1rem; }
+.xw-chat-msg-meta { font-size: .74rem; margin-bottom: .25rem; }
+.xw-chat-msg-bubble { padding: .55rem .85rem; border-radius: 12px; font-size: .92rem; line-height: 1.55; }
+.xw-chat-input-bar { padding: .9rem 1.15rem; }
+.xw-chat-input-form { gap: .6rem; }
+.xw-chat-input, .xw-chat-send, .xw-chat-emoji-btn { border-radius: 8px; }
+@media (max-width: 991.98px) {
+    .xw-chat-layout { height: auto; min-height: calc(100vh - 150px); border-radius: 0; }
+    .xw-chat-main { min-height: calc(100vh - 150px); }
+}
+
+/* ---------- XIUNO XW: dark mode (Stately dark card = rgba(0,44,24,.95), border #343a40) ---------- */
+html.dark-style .xw-chat-layout { background: rgba(0, 44, 24, .95); border-color: #343a40; }
+html.dark-style .xw-chat-sidebar { background: rgba(255, 255, 255, .03); border-color: #343a40; }
+html.dark-style .xw-chat-sidebar-head,
+html.dark-style .xw-chat-header,
+html.dark-style .xw-chat-input-bar,
+html.dark-style .xw-chat-online-panel,
+html.dark-style .xw-chat-emoji-panel { border-color: #343a40; }
+html.dark-style .xw-chat-online-panel,
+html.dark-style .xw-chat-emoji-panel { background: #16241c; }
+html.dark-style .xw-chat-channel-item:hover,
+html.dark-style .xw-chat-online-item:hover,
+html.dark-style .xw-chat-emoji-grid button:hover { background: rgba(255, 255, 255, .07); }
+html.dark-style .xw-chat-msg-bubble { background: rgba(255, 255, 255, .08); }
+html.dark-style .xw-chat-input { background: rgba(255, 255, 255, .05); border-color: #343a40; color: #dfe3ea; }
+html.dark-style .xw-chat-emoji-btn { background: rgba(255, 255, 255, .08); border-color: #343a40; color: #dfe3ea; }
+html.dark-style .xw-chat-day::before,
+html.dark-style .xw-chat-day::after { background: #343a40; }

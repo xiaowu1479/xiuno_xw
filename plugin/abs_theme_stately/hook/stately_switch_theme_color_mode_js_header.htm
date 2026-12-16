@@ -1,0 +1,201 @@
+<?php if(!$is_message_page): ?>
+<?php
+// XIUNO XW：把“自动切换颜色模式”的起止时间交给前端，供手动切到“自动”时即时计算
+$__stately_auto_begin = isset($abs_theme_stately_setting['ui']['auto_dark_mode_config']['begin_time']) ? $abs_theme_stately_setting['ui']['auto_dark_mode_config']['begin_time'] : '18:00';
+$__stately_auto_end = isset($abs_theme_stately_setting['ui']['auto_dark_mode_config']['end_time']) ? $abs_theme_stately_setting['ui']['auto_dark_mode_config']['end_time'] : '06:00';
+?>
+<script id="statelyToggleThemeColorMode_js_h">
+    var statelyAutoDarkBegin = '<?= htmlspecialchars($__stately_auto_begin, ENT_QUOTES) ?>';
+    var statelyAutoDarkEnd = '<?= htmlspecialchars($__stately_auto_end, ENT_QUOTES) ?>';
+
+    function stately_get_theme_color_mode() {
+        if (localStorage.getItem('statelyThemeColorMode') === null) {
+            localStorage.setItem('statelyThemeColorMode', 'unset');
+        }
+        // 旧的四态版本存过 'auto'，三态版统一并入“跟随系统”
+        if (localStorage.getItem('statelyThemeColorMode') === 'auto') {
+            localStorage.setItem('statelyThemeColorMode', 'system');
+        }
+        return localStorage.getItem('statelyThemeColorMode');
+    }
+    function stately_hm_to_min(hm) {
+        var p = String(hm).split(':');
+        return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+    function stately_is_auto_dark_now() {
+        var now = new Date();
+        var cur = now.getHours() * 60 + now.getMinutes();
+        var b = stately_hm_to_min(statelyAutoDarkBegin);
+        var e = stately_hm_to_min(statelyAutoDarkEnd);
+        if (b === e) return false;
+        return b < e ? (cur >= b && cur < e) : (cur >= b || cur < e);
+    }
+    function stately_set_toggle_label(icon_class, label) {
+        var el = document.getElementById('statelyToggleThemeColorMode');
+        if (!el) return;
+        var i = el.querySelector('.nav-link > i');
+        var span = el.querySelector('.nav-link > span');
+        if (i) i.setAttribute('class', icon_class);
+        if (span) span.innerHTML = label;
+        el.setAttribute('title', label + '（点击切换）');
+    }
+    function stately_sync_tinymce_body(dark) {
+        // 编辑器内容在 iframe 里，切换主题后同步一下内容区底色/文字色，避免白底白字
+        if (!window.tinymce) return;
+        var ed = window.tinymce.activeEditor;
+        if (!ed || !ed.getBody) return;
+        var b = ed.getBody();
+        if (!b) return;
+        b.style.background = dark ? '#1e2127' : '#ffffff';
+        b.style.color = dark ? '#e6e8ec' : '#212529';
+    }
+    function stately_apply_theme_color_mode(mode = '', update_css = true, update_label = true) {
+        if (mode.length === 0) {
+            mode = localStorage.getItem('statelyThemeColorMode');
+        }
+        switch (mode) {
+            case 'light':
+                if (update_css) {
+                    window.Helpers.ROOT_EL.classList.remove('dark-style');
+                    window.Helpers.ROOT_EL.classList.add('light-style');
+                    window.Helpers.ROOT_EL.setAttribute('data-bs-theme','light');
+                    document.getElementById('stately_core_css').href = document.getElementById('stately_core_css').getAttribute('data-light_mode_href');
+                    if (document.getElementById('prettyprint_css') !== null ) {
+                        document.getElementById('prettyprint_css').href = document.getElementById('prettyprint_css').getAttribute('data-light_mode_href');
+                    }
+                }
+                if (update_label) stately_set_toggle_label('las la-sun nav-link-icon', '浅色');
+                break;
+            case 'dark':
+                if (update_css) {
+                    window.Helpers.ROOT_EL.classList.remove('light-style');
+                    window.Helpers.ROOT_EL.classList.add('dark-style');
+                    window.Helpers.ROOT_EL.setAttribute('data-bs-theme','dark');
+                    document.getElementById('stately_core_css').href = document.getElementById('stately_core_css').getAttribute('data-dark_mode_href');
+                    if (document.getElementById('prettyprint_css') !== null ) {
+                        document.getElementById('prettyprint_css').href = document.getElementById('prettyprint_css').getAttribute('data-dark_mode_href');
+                    }
+                }
+                if (update_label) stately_set_toggle_label('las la-moon nav-link-icon', '深色');
+                break;
+            case 'system':
+                if (update_css) {
+                    stately_apply_theme_color_mode(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', true, false);
+                }
+                if (update_label) stately_set_toggle_label('las la-adjust nav-link-icon', '系统');
+                break;
+            case 'auto':
+                // XIUNO XW：按后台设置的起止时间即时判断（原先此处是 TODO，切到“自动”不生效）
+                if (update_css) {
+                    stately_apply_theme_color_mode(stately_is_auto_dark_now() ? 'dark' : 'light', true, false);
+                }
+                if (update_label) stately_set_toggle_label('las la-sync nav-link-icon', '自动');
+                break;
+            default:
+                // 保持服务端渲染的模式
+                break;
+        }
+        if (update_css) stately_sync_tinymce_body(document.documentElement.classList.contains('dark-style'));
+    }
+    function stately_switch_theme_color_mode() {
+        switch (localStorage.getItem('statelyThemeColorMode')) {
+            case 'light':
+                localStorage.setItem('statelyThemeColorMode', 'dark');
+                break;
+            case 'dark':
+                localStorage.setItem('statelyThemeColorMode', 'system');
+                break;
+            case 'system':
+                localStorage.setItem('statelyThemeColorMode', 'light');
+                break;
+            default:
+                // 默认模式按服务端当前渲染状态起步，点一下先切到相反状态
+                var root = window.Helpers.ROOT_EL;
+                localStorage.setItem('statelyThemeColorMode', root.classList.contains('dark-style') ? 'light' : 'dark');
+                break;
+        }
+        stately_apply_theme_color_mode(localStorage.getItem('statelyThemeColorMode'), true, true);
+    }
+
+    // 启动时：如果用户在本机选过模式就应用，否则保留服务端按后台设置渲染的结果
+    (function() {
+        var m = stately_get_theme_color_mode();
+        if (m !== 'unset') {
+            stately_apply_theme_color_mode(m, true, true);
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            if (m === 'unset') {
+                if (window.Helpers.ROOT_EL.classList.contains('dark-style')) {
+                    stately_set_toggle_label('las la-moon nav-link-icon', '深色');
+                } else {
+                    stately_set_toggle_label('las la-sun nav-link-icon', '浅色');
+                }
+            }
+            // 点击事件由主题自带的 stately_switch_theme_color_mode_js_footer.htm 绑定，这里不再重复绑定
+        });
+    })();
+
+    function stately_get_theme_color() {
+        if (localStorage.getItem('statelyThemeColor') === null) {
+            localStorage.setItem('statelyThemeColor', 'default');
+        }
+        return localStorage.getItem('statelyThemeColor');
+    }
+    function stately_apply_theme_color(color = 'default') {
+        if (color === 'default') {
+            const themeColorElement = document.getElementById('statelyThemeColor');
+            if (themeColorElement) {
+                themeColorElement.remove();
+            }
+        } else {
+            function hexToRgb(hex) {
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+                return r + ',' +g+ ',' + b;
+            }
+            function hexToHsl(hex) {
+                const r = parseInt(hex.slice(1, 3), 16) / 255;
+                const g = parseInt(hex.slice(3, 5), 16) / 255;
+                const b = parseInt(hex.slice(5, 7), 16) / 255;
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l;
+                if (max === min) {
+                    h = 0;
+                } else if (max === r) {
+                    h = ((g - b) / (max - min)) % 6;
+                } else if (max === g) {
+                    h = (b - r) / (max - min) + 2;
+                } else {
+                    h = (r - g) / (max - min) + 4;
+                }
+                h = Math.round(h * 60);
+                if (h < 0) {
+                    h += 360;
+                }
+                l = (max + min) / 2;
+                if (max === min) {
+                    s = 0;
+                } else if (l <= 0.5) {
+                    s = (max - min) / (2 * l);
+                } else {
+                    s = (max - min) / (2 - 2 * l);
+                }
+                s = Math.round(s * 100);
+                l = Math.round(l * 100);
+                return { h, s, l };
+            }
+            const colorRegex = /^#([A-Fa-f0-9]{6})$/;
+            if (color.match(colorRegex)) {
+                const color_rgb = hexToRgb(color);
+                const color_hsl = hexToHsl(color);
+                const styleElement = document.createElement('style');
+                styleElement.id = 'statelyThemeColor';
+                styleElement.innerHTML = `:root{--bs-primary: ${color}; --bs-primary-rgb: ${color_rgb}; --bs-primary-h: ${color_hsl.h}; --bs-primary-s: ${color_hsl.s}; --bs-primary-l: ${color_hsl.l};}`;
+                document.head.appendChild(styleElement);
+            }
+        }
+    }
+</script>
+<?php endif; ?>

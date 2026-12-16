@@ -19,9 +19,20 @@
 	<meta name="renderer" content="webkit" />
 	<title><?php echo $header['title'];?></title>
 	
-	<link rel="shortcut icon" href="<?php echo $conf['favicon_url'];?>" />
-	<link rel="icon" sizes="32x32" href="<?php echo $conf['favicon_url'];?>">
-	<link rel="Bookmark" href="<?php echo $conf['favicon_url'];?>" />
+	<?php
+	// 浏览器图标统一取主题（后台 → 主题 → 标志 → 浏览器图标），后台不再单独提供设置项
+	$xw_admin_favicon = '../view/img/favicon.ico';
+	if(function_exists('kv_get')) {
+		$xw_kv_setting = kv_get('setting');
+		if(!empty($xw_kv_setting['abs_theme_stately_setting']['global']['icon']['favicon'])) {
+			$xw_favicon = $xw_kv_setting['abs_theme_stately_setting']['global']['icon']['favicon'];
+			$xw_admin_favicon = preg_match('#^https?://#i', $xw_favicon) ? $xw_favicon : '../'.ltrim($xw_favicon, '/');
+		}
+	}
+	?>
+	<link rel="shortcut icon" href="<?php echo htmlspecialchars($xw_admin_favicon, ENT_QUOTES);?>" />
+	<link rel="icon" sizes="32x32" href="<?php echo htmlspecialchars($xw_admin_favicon, ENT_QUOTES);?>">
+	<link rel="Bookmark" href="<?php echo htmlspecialchars($xw_admin_favicon, ENT_QUOTES);?>" />
 	
 	<!--{hook admin_header_bootstrap_before.htm}-->
 	<link rel="stylesheet" href="../view/css/bootstrap.css<?php echo $static_version;?>">

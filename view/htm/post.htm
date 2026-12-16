@@ -161,10 +161,19 @@ jform.on('submit', function() {
 			jsubmit.button(message).delay(1000).location('<?php echo $location;?>');
 		} else if(xn.is_number(code)) {
 			alert(message);
+			var jcaptcha = jform.find('.captcha-img');
+			if(jcaptcha.length) {
+				jcaptcha.attr('src', '?captcha.htm&r=' + Math.random());
+				jform.find('[name="captcha"]').val('');
+			}
 			jsubmit.button('reset');
 		} else {
 			$.alert(message);
-			jform.find('.captcha-img').attr('src', '?captcha.htm&r=' + Math.random());
+			var jcaptcha = jform.find('.captcha-img');
+			if(jcaptcha.length) {
+				jcaptcha.attr('src', '?captcha.htm&r=' + Math.random());
+				jform.find('[name="captcha"]').val('');
+			}
 			//jform.find('[name="'+code+'"]').alert(message).focus();
 			jsubmit.button('reset');
 		}

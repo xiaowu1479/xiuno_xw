@@ -20,7 +20,7 @@ function _include($srcfile) {
 	// 合并插件，存入 tmp_path
 	$len = strlen(APP_PATH);
 	$tmpfile = $conf['tmp_path'].substr(str_replace('/', '_', $srcfile), $len);
-	if(!is_file($tmpfile) || DEBUG > 1) {
+	if(!is_file($tmpfile) || DEBUG > 1 || @filemtime($srcfile) > @filemtime($tmpfile)) {
 		// 开始编译
 		$s = plugin_compile_srcfile($srcfile);
 		
@@ -392,7 +392,7 @@ function plugin_compile_srcfile_callback($m) {
 				$t = preg_replace('#\s*exit;\s*#', "\r\n", $t);
 				*/
 			}
-			$s .= $t;
+			$s .= $t . (substr($t, -1) === "\n" ? '' : "\n");
 		}
 	}
 	return $s;

@@ -1,0 +1,34 @@
+<section class="card mb-3">
+<div class="card-header">
+    <h1 class="card-title h5">
+        <i class="la la-icons"></i>
+        所有板块
+    </h1>
+</div>
+<div class="card-body">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3">
+<?php foreach ($forumlist as $key => $_forum) : ?>
+        <article class="col p-0 list-group-item border-top-0 border-left-0 border-right-0 discovery_forum">
+            <div class="p-2 list-group-item-action">
+            <div class="media">
+            <img loading="lazy" decoding="async" src="<?= $_forum['icon_url'] ?>" class="img-fluid w-px-50 img-fluid rounded">
+            <div class="media-body ml-3">
+            <h3 class="my-2 h5"><a href="<?= url('forum-' . $_forum['fid']) ?>"><?= $_forum['name'] ?></a></h3>
+            <p class="text-muted m-0 small forum-brief"><?= $_forum['brief'] ?></p>
+            </div>
+            </div>
+            <div class="d-flex justify-content-between small mt-3">
+            <div>
+            <span class="text-muted"><?= lang('threads') ?>：<?= $_forum['threads'] ?></span>
+            <span class="text-muted ml-2"><?= lang('today_posts') ?>：<?= $_forum['todayposts'] ?></span>
+            </div>
+            <div>
+            <a class="text-muted" href="<?= url('forum-' . $_forum['fid']) ?>"><?= lang('go_in_forum') ?> <i class="la la-angle-right"></i></a>
+            </div>
+            </div>
+            </div>
+            </article>
+<?php endforeach; ?>
+</div>
+</div>
+</section>

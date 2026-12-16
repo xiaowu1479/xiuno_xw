@@ -1,0 +1,93 @@
+<article id="bbs" data-style="bbs_v1">
+	<!--{hook stately_layout_bbs__v1__main_start.htm}-->
+	<?php if($abs_theme_stately_setting['ui_tweek']['bbs']['show_newthread_list']): ?>
+	<section id="threads_list">
+		<div class="card card-body mb-3">
+			<div class="row">
+				<div class="col-lg-4 d-none d-lg-block">
+					<h2 class="h5">
+						<?= lang('news_list');?>
+					</h2>
+					<!--{hook stately_layout_bbs__v1__news_list.htm}-->
+				</div>
+				<div class="col-lg-4">
+					<h2 class="h5">
+						<?= lang('post_list');?>
+					</h2>
+					<!--{hook stately_layout_bbs__v1__post_list.htm}-->
+				</div>
+				<?php if(function_exists("thread_digest_find_by_fid")): ?>
+				<div class="col-lg-4 d-none d-lg-block">
+					<h2 class="h5">
+						<?= lang('digest_list');?>
+					</h2>
+					<!--{hook stately_layout_bbs__v1__digest_list.htm}-->
+				</div>
+				<?php endif; ?>
+			</div>
+		</div>
+	</section>
+	<?php endif; ?>
+	<section id="forums_list">
+		<!--{hook stately_layout_bbs__v1__forum_list.htm}-->
+	</section>
+</article>
+
+<?php if($route === 'index' && $abs_theme_stately_setting['ui_style']['homepage']['still_show_threadlist']): ?>
+<!--{hook stately_layout_homepage__classic_2col.htm}-->
+<?php endif; ?>
+
+<script>
+    function observeForumItems() {
+        let forumItems = document.querySelectorAll('.discovery_forum_v4');
+        if (forumItems.length !== 0) {
+            forumItems.forEach(item => {
+                let timeoutId; // 用于防抖的定时器
+
+                const resizeObserver = new ResizeObserver(entries => {
+                    // 防抖处理：避免频繁触发
+                    clearTimeout(timeoutId);
+                    timeoutId = setTimeout(() => {
+                        requestAnimationFrame(() => {
+                            for (const entry of entries) {
+                                const width = entry.contentRect.width;
+                                if (width <= 600) { // 调整宽度判断条件
+                                    entry.target.classList.add('small-width');
+                                } else {
+                                    entry.target.classList.remove('small-width');
+                                }
+                            }
+                        });
+                    }, 100); // 延迟 100ms 执行
+                });
+
+                resizeObserver.observe(item);
+            });
+        }
+    }
+
+    // 初始化监听
+    window.addEventListener('DOMContentLoaded', () => {
+        observeForumItems();
+
+        // 修改 .subject.break-all 到 .text-truncate
+        document.querySelectorAll('.discovery_forum_v4 .subject.break-all').forEach(subject => {
+            subject.classList.remove('break-all');
+            subject.classList.add('text-truncate');
+        });
+
+        // 移除 .thread.my-2 上的 my-2 类
+        document.querySelectorAll('.discovery_forum_v4 .thread.my-2').forEach(thread => {
+            thread.classList.remove('my-2');
+        });
+
+        document.querySelectorAll('.discovery_forum_v4 .text-grey, .discovery_forum_v4 .text-gray').forEach(item => {
+            item.classList.remove('text-grey', 'text-gray');
+            item.classList.add('opacity-75');
+        });
+
+        document.querySelectorAll('.discovery_forum_v4 .d-flex.justify-content-between.small').forEach(thread => {
+            thread.classList.add('text-truncate');
+        });
+    });
+</script>

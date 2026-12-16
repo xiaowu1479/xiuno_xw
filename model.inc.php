@@ -41,7 +41,14 @@ if(DEBUG) {
 } else {
 	
 	$model_min_file = $conf['tmp_path'].'model.min.php';
-	$isfile = is_file($model_min_file);
+	// 任一 model 源文件比编译产物新时自动重建，避免“改了代码不生效”（XIUNO XW）。
+	// 注意：改插件钩子（plugin/*/hook/）仍需清空 tmp。
+	$model_mtime = 0;
+	foreach($include_model_files as $model_files) {
+		$t = @filemtime($model_files);
+		$t > $model_mtime AND $model_mtime = $t;
+	}
+	$isfile = is_file($model_min_file) && @filemtime($model_min_file) >= $model_mtime;
 	if(!$isfile) {
 		$s = '';
 		foreach($include_model_files as $model_files) {

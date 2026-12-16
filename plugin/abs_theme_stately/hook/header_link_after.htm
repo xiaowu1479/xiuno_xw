@@ -1,0 +1,153 @@
+<?php if($abs_theme_stately_setting['global']['settings']['show_pace']): ?>
+<style id="pace_css">
+    .pace {
+        pointer-events: none;
+        user-select: none
+    }
+
+    .pace-inactive {
+        display: none
+    }
+
+    .pace .pace-progress {
+        background: var(--bs-primary);
+        position: fixed;
+        z-index: 2000;
+        top: 0;
+        right: 100%;
+        width: 100%;
+        height: 2px
+    }
+</style>
+<script src="<?= $abs_theme_stately_setting['THIS_LOCATION_FRONTEND'] ?>view/js/pace.min.js"></script>
+<?php endif; ?>
+<!--{hook stately_switch_theme_color_mode_js_header.htm}-->
+<?= htmlspecialchars_decode($abs_theme_stately_setting['custom_code']['javascript']['before_body']) ?><style id="stately_sg_sign_fix">
+/* XIUNO XW 适配：签到插件卡片（宽 216px 的侧栏内），覆盖主题旧的 3.5rem 固定高度 */
+.sg_sign.card { min-height: 0; border: none; border-radius: 10px; background: linear-gradient(135deg, #2d8cf0, #6fb1ff); color: #fff; box-shadow: 0 4px 14px rgba(45, 140, 240, .18); }
+.sg_sign .mibbs_signpanel { height: auto !important; display: block !important; padding: 12px 14px !important; background: transparent !important; background-image: none !important; color: #fff !important; text-align: center; }
+.sg_sign .mibbs_signpanel .font { padding: 0 !important; justify-content: center; font-weight: 600; font-size: 1rem !important; }
+.sg_sign .mibbs_signpanel .fblock { flex-direction: row !important; justify-content: center !important; gap: 12px; flex: 1 1 auto !important; width: auto !important; height: auto !important; margin: 6px 0 0 !important; padding: 0 !important; background: transparent !important; color: #fff !important; font-size: .78rem !important; border-radius: 0 !important; opacity: .95; }
+.sg_sign .mibbs_signpanel .fblock .all, .sg_sign .mibbs_signpanel .fblock .line { display: flex; align-items: center; }
+.sg_sign .mibbs_signpanel .fblock i { margin-right: 4px; }
+/* XIUNO XW 适配：移动端抽屉菜单（250px 洋葱菜单），原主题是 0.75 透明玻璃底 + 无 flex，导致内容透出、图标文字错位 */
+@media (max-width: 1199.98px) {
+    .layout-menu.bg-menu-theme { background-color: #fff !important; background-image: none !important; box-shadow: 0 0.5rem 1rem rgba(0,0,0,.14); }
+    .layout-menu .menu-inner > .menu-item > div { display: flex; width: 100%; }
+    .layout-menu .menu-inner > .menu-item .menu-link { display: flex; align-items: center; width: 100%; gap: .6rem; white-space: nowrap; }
+    .layout-menu .menu-inner > .menu-item .menu-link i,
+    .layout-menu .menu-inner > .menu-item .menu-link img.menu-icon { flex: 0 0 1.15rem; width: 1.15rem !important; height: 1.15rem; text-align: center; object-fit: contain; margin: 0 !important; }
+}
+/* XIUNO XW 适配：窄屏顶栏放不下「logo + 页面标题 + 用户菜单」，隐藏页面标题避免与 logo 叠字 */
+@media (max-width: 767.98px) {
+    .layout-navbar .navbar-page-title { display: none !important; }
+}
+/* XIUNO XW 适配：窄屏顶栏用户菜单（我的/后台管理/退出）被压缩后逐字换行，改成不换行并收紧间距 */
+@media (max-width: 1199.98px) {
+    #layout-navbar .navbar-nav .nav-item { flex: 0 0 auto; }
+    #layout-navbar .navbar-nav .nav-link { white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+    #layout-navbar .navbar-nav .nav-link { padding-left: .3rem; padding-right: .3rem; }
+}
+/* XIUNO XW 适配：用户封面无图时的绿色格子占位，改为主题色渐变 */
+.user-profile-header-banner {
+    background-color: var(--bs-primary) !important;
+    background-image: linear-gradient(135deg, rgba(var(--bs-primary-rgb), .95), rgba(var(--bs-primary-rgb), .55) 55%, rgba(var(--bs-primary-rgb), .18)) !important;
+}
+/* XIUNO XW 适配：桌面端折叠按钮——只在展开态常驻；收起态不显示（鼠标移到侧栏上时随主题 hover 展开）
+   箭头随状态翻转，收起态 hover 出现时显示「>」 */
+@media (min-width: 1200px) {
+    .layout-menu .layout-menu-toggle { display: flex !important; }
+    html:not(.layout-menu-collapsed) .layout-menu .layout-menu-toggle { opacity: 1 !important; }
+    html.layout-menu-collapsed .layout-menu .layout-menu-toggle i { transform: rotate(180deg); transition: transform .2s ease; }
+    /* 折叠态：统一成 84px 图标栏；图标(字体)与图片同尺寸、同中心线，行高一致 */
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .app-brand { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .app-brand-link { margin: 0 auto !important; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-inner { width: 84px !important; max-width: 84px !important; overflow: hidden !important; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-item { margin: 2px 0 !important; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-link { font-size: 0 !important; justify-content: center !important; align-items: center !important; padding: 0 !important; height: 44px !important; border-radius: .5rem; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-link > i,
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-link > img.menu-icon {
+        display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        width: 26px !important; height: 26px !important; font-size: 20px !important; line-height: 26px !important;
+        margin: 0 auto !important; object-fit: contain !important; border-radius: 6px;
+    }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-item > div { opacity: 1 !important; }
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .app-brand-text,
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-text,
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-header,
+    html.layout-menu-collapsed:not(.layout-menu-hover) #layout-menu .menu-toggle:after { display: none !important; }
+}
+/* XIUNO XW 适配：帖子列表每项是带 gx-3 的 col，左右各缩进 8px，导致卡片左缘和上方卡片对不齐；这里去掉列内边距 */
+#threadlist .thread,
+.threadlist .thread,
+.card-threadlist .thread {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+/* XIUNO XW 适配：xn_tag 的发帖分类/标签选择（.tag_option）改成和主题主按钮一致的方形实心按钮 */
+.nav_tag_list .tag_option {
+    border: 1px solid var(--bs-primary) !important;
+    background: var(--bs-primary) !important;
+    color: #fff !important;
+    border-radius: .25rem !important;
+    padding: 4px 14px !important;
+    font-size: .8rem !important;
+    line-height: 1.6;
+    margin: 0 .25rem .3rem 0 !important;
+    transition: filter .15s ease;
+}
+.nav_tag_list .tag_option:hover { filter: brightness(1.08); }
+.nav_tag_list .tag_option.active,
+.nav_tag_list .tag_option:active {
+    background: rgba(var(--bs-primary-rgb), .25) !important;
+    border-color: var(--bs-primary) !important;
+    color: var(--bs-primary) !important;
+}
+.nav_tag_list td:first-child { color: var(--bs-secondary-color, rgba(138, 148, 173, .9)) !important; }
+/* XIUNO XW 适配：帖子标签胶囊统一主题色 */
+.tag_box { border-radius: 999px !important; font-size: .78rem !important; }
+.tag_box-primary { border-color: rgba(var(--bs-primary-rgb), .35) !important; color: var(--bs-primary) !important; background: rgba(var(--bs-primary-rgb), .12) !important; }
+.tag_box-primary:hover { background: var(--bs-primary) !important; color: #fff !important; }
+/* XIUNO XW 适配：标签筛选栏顶部那条浅灰分隔线在深色主题下像一条白线，去掉 */
+.tag_filter_bar { border-top: 0 !important; padding-top: 0 !important; }
+/* XIUNO XW 适配：版块页顶部的标签筛选栏（xn_tag 的 .tag_filter_bar）用和发帖页一致的方形主色按钮 */
+.tag_filter_bar .tag_box {
+    border: 1px solid var(--bs-primary) !important;
+    background: var(--bs-primary) !important;
+    color: #fff !important;
+    border-radius: .25rem !important;
+    padding: 3px 12px !important;
+    font-size: .8rem !important;
+    margin: 0 .3rem .3rem 0 !important;
+    box-shadow: none !important;
+}
+.tag_filter_bar .tag_box.active {
+    background: rgba(var(--bs-primary-rgb), .18) !important;
+    color: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+}
+.tag_filter_bar .tag_filter_label { color: var(--bs-secondary-color, rgba(138, 148, 173, .9)) !important; }
+/* XIUNO XW 适配：帖子列表里的标签胶囊原来是极淡的灰底，深色下几乎看不见，改成主色系 */
+.threadlist .tag_box,
+.thread .tag_box {
+    background: rgba(var(--bs-primary-rgb), .14) !important;
+    border: 1px solid rgba(var(--bs-primary-rgb), .35) !important;
+    color: var(--bs-primary) !important;
+    border-radius: .25rem !important;
+    padding: 1px 8px !important;
+    font-size: .72rem !important;
+    line-height: 1.7;
+    margin: 0 .2rem .2rem 0 !important;
+    box-shadow: none !important;
+}
+/* XIUNO XW 适配：夜间模式下顶栏用户菜单（我的/后台/退出）文字对比度太低 */
+html.dark-style .layout-navbar .navbar-nav .nav-link,
+html.dark-style .layout-navbar .navbar-nav .nav-link i {
+    color: rgba(255, 255, 255, .82) !important;
+}
+html.dark-style .layout-navbar .navbar-nav .nav-link:hover {
+    color: #fff !important;
+}
+</style>

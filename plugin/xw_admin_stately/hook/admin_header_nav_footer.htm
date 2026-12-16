@@ -1,0 +1,50 @@
+<?php /* 后台 Stately 主题：移动端抽屉侧栏开关 */ ?>
+<script>
+(function () {
+	var body = document.body;
+	var sidebar = document.getElementById('header');
+	var toggle = document.getElementById('xw-admin-menu-toggle');
+	var close = document.getElementById('xw-admin-sidebar-close');
+	var overlay = document.getElementById('xw-admin-overlay');
+	if (!sidebar) return;
+
+	function setOpen(open) {
+		if (open) {
+			body.classList.add('xw-admin-sidebar-open');
+		} else {
+			body.classList.remove('xw-admin-sidebar-open');
+		}
+		if (toggle) {
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		}
+	}
+
+	if (toggle) {
+		toggle.addEventListener('click', function () {
+			setOpen(!body.classList.contains('xw-admin-sidebar-open'));
+		});
+	}
+	if (close) {
+		close.addEventListener('click', function () { setOpen(false); });
+	}
+	if (overlay) {
+		overlay.addEventListener('click', function () { setOpen(false); });
+	}
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' || e.keyCode === 27) setOpen(false);
+	});
+	sidebar.addEventListener('click', function (e) {
+		var el = e.target;
+		while (el && el !== sidebar) {
+			if (el.tagName === 'A') {
+				var href = el.getAttribute('href') || '';
+				if (href && href.indexOf('javascript:') !== 0) {
+					setOpen(false);
+					break;
+				}
+			}
+			el = el.parentNode;
+		}
+	});
+})();
+</script>

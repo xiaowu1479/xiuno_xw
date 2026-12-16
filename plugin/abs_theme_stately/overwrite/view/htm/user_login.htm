@@ -1,0 +1,65 @@
+<!--{hook stately_masthead.htm}-->
+<!--{hook user_login_start.htm}-->
+<?php switch($abs_theme_stately_setting['ui_style']['login']['style']){ ?>
+<?php case 'v2_left': ?>
+<!--{hook stately_layout_login__v2_left.htm}-->
+<?php break; case 'v2_right': ?>
+<!--{hook stately_layout_login__v2_right.htm}-->
+<?php break; default: ?>
+<!--{hook stately_layout_login__v1.htm}-->
+<?php break; } /* endswitch */ ?>
+<!--{hook user_login_end.htm}-->
+<!--{hook stately_mastfoot.htm}-->
+<script src="<?= $conf['view_url'];?>js/md5.js"></script>
+<script id="login_js">
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var jemail = $('#email');
+	var jpassword = $('#password');
+	var referer = '<?= $referer;?>';
+	jform.on('submit', function () {
+		jform.reset();
+		jsubmit.button('loading');
+		//var postdata = jform.serializeObject(); /* serializeObject不再可靠 */
+		var formData = jform.serializeArray();  /* jQuery自带函数 */
+		var postdata = {};
+		$.each(formData, function() {  
+			/* XIUNO XW 服务端使用 password_hash/bcrypt 校验，必须提交明文密码（4.0.4 的 $.md5 会让校验失败） */
+			postdata[this.name] = this.value;  
+		});  
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.button(message).delay(1000).location(referer);
+			} else {
+				if (xn.is_number(code)) {
+					alert(message);
+				} else {
+					jform.find('[name="' + code + '"]').alert(message).focus();
+				}
+				/* 服务端 captcha_check() 校验后会销毁 session 中的验证码，任何登录失败都必须换一张，否则下次提交必然提示验证码错误 */
+				var jcaptcha = jform.find('.captcha-img');
+				if (jcaptcha.length) {
+					jcaptcha.attr('src', '?captcha.htm&r=' + Math.random());
+					jform.find('[name="captcha"]').val('');
+				}
+				jsubmit.button('reset');
+			}
+			/*
+			if(code == 0) {
+				jsubmit.button(message).delay(1000).location(referer);
+			} else if(code == 'email') {
+				jemail.alert(message).focus();
+				jsubmit.button('reset');
+			} else if(code == 'password') {
+				jpassword.alert(message).focus();
+				jsubmit.button('reset');
+			} else {
+				alert(message);
+				jsubmit.button('reset');
+			}*/
+		});
+		return false;
+	});
+
+</script>
+<!--{hook user_login_js.htm}-->

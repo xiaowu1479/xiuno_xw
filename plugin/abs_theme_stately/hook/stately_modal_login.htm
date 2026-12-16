@@ -1,0 +1,139 @@
+<!---->
+<?php if( 
+    !empty($user) /* 已登录 */
+    || (
+        empty($user) /* 未登录 */
+        && $route == 'user' /* 是用户页面 */
+        && in_array(strval(param(1,'')),['login','create','resetpw']) /* 但不是这些页面 */
+        )
+):
+//do nothing
+else: 
+if($abs_theme_stately_setting['ui_style']['login_modal']['style'] === 'special_zb_v1' && !empty($abs_theme_stately_setting['page']['user_login']['image_for_modal']) ): ?> 
+<div class="modal fade" id="statelyLoginModal" tabindex="-1" role="dialog" aria-labelledby="statelyLoginModal_label" aria-modal="true" data-style="special_zb_v1">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-aside rounded d-none d-lg-block"><img loading="lazy" decoding="async" class="shadow img-fluid bg-light" src="//<?= $abs_theme_stately_setting['page']['user_login']['image_for_modal'] ?>" alt="<?= $abs_theme_stately_setting['page']['user_login']['title'] ?>" loading="lazy"></div>
+        <div class="modal-content mx-auto me-lg-0">
+            <div class="modal-header">
+                <h2 class="h4 modal-title" id="modalCenterTitle"> <?= $abs_theme_stately_setting['page']['user_login']['title'] ?> </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <!--{hook user_login_title_after.htm}-->
+            <p class="m-0 px-4"> <?= $abs_theme_stately_setting['page']['user_login']['subtitle'] ?> </p>
+            <div class="modal-body">
+                <form action="<?= url('user-login');?>" method="post" id="form">
+                    <div class="mb-3">
+                        <label for="email" class="form-label"> <?= lang('email');?> / <?= lang('username');?> </label>
+                        <input type="text" class="form-control" id="email" name="email" placeholder="" autofocus="">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <!--{hook user_login_email_after.htm}-->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <label class="form-label" for="password"> <?= lang('password');?> </label> <?php if(!empty($conf['user_resetpw_on'])) : ?> <a href="<?= url('user-resetpw');?>">
+                                <small> <?= lang('forgot_pw');?> </small>
+                            </a> <?php endif; ?>
+                        </div>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <!--{hook user_login_password_after.htm}-->
+                    <div class="mb-3">
+                        <button class="btn btn-primary d-grid w-100" type="submit" id="submit" data-loading-text="<?= lang('submiting');?>..."> <?= lang('login');?> </button>
+                    </div>
+                    <!--{hook user_login_submit_after.htm}-->
+                </form>
+                <!--{hook user_login_form_footer_left.htm}-->
+                <p class="text-center"> <?= sprintf(htmlspecialchars_decode($abs_theme_stately_setting['page']['user_login']['goto_register_text']), '<a href="' . url('user-create') . '">' . lang('user_create') . '</a>') ?> </p>
+                <!--{hook user_login_form_footer_right_end.htm}-->
+            </div>
+        </div>
+    </div>
+</div> 
+<?php else: ?>
+<div class="modal fade" id="statelyLoginModal" tabindex="-1" role="dialog" aria-labelledby="statelyLoginModal_label" aria-hidden="true" data-style="v1">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="h4 modal-title" id="modalCenterTitle"> <?= $abs_theme_stately_setting['page']['user_login']['title'] ?> </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <!--{hook user_login_title_after.htm}-->
+            <p class="m-0 px-4"> <?= $abs_theme_stately_setting['page']['user_login']['subtitle'] ?> </p>
+            <div class="modal-body">
+                <form action="<?= url('user-login');?>" method="post" id="form">
+                    <div class="mb-3">
+                        <label for="email" class="form-label"> <?= lang('email');?> / <?= lang('username');?> </label>
+                        <input type="text" class="form-control" id="email" name="email" placeholder="" autofocus="">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <!--{hook user_login_email_after.htm}-->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <label class="form-label" for="password"> <?= lang('password');?> </label> <?php if(!empty($conf['user_resetpw_on'])) : ?> <a href="<?= url('user-resetpw');?>">
+                                <small> <?= lang('forgot_pw');?> </small>
+                            </a> <?php endif; ?>
+                        </div>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <!--{hook user_login_password_after.htm}-->
+                    <div class="mb-3">
+                        <button class="btn btn-primary d-grid w-100" type="submit" id="submit" data-loading-text="<?= lang('submiting');?>..."> <?= lang('login');?> </button>
+                    </div>
+                    <!--{hook user_login_submit_after.htm}-->
+                </form>
+                <!--{hook user_login_form_footer_left.htm}-->
+                <p class="text-center"> <?= sprintf(htmlspecialchars_decode($abs_theme_stately_setting['page']['user_login']['goto_register_text']), '<a href="' . url('user-create') . '">' . lang('user_create') . '</a>') ?> </p>
+                <!--{hook user_login_form_footer_right_end.htm}-->
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+<script src="<?= $conf['view_url'];?>js/md5.js"></script>
+<script id="login_js">
+    var statelyLoginForm = $('#statelyLoginModal #form');
+    var jsubmit = $('#submit');
+    var jemail = $('#email');
+    var jpassword = $('#password');
+    statelyLoginForm.on('submit', function () {
+        console.log(statelyLoginForm);
+        jsubmit.button('loading');
+        var postdata = statelyLoginForm.serializeObject();
+        $.xpost(statelyLoginForm.attr('action'), postdata, function (code, message) {
+            if (code == 0) {
+                jsubmit.button(message).delay(1000).location();
+            } else {
+                if (xn.is_number(code)) {
+                    alert(message);
+                } else {
+                    statelyLoginForm.find('[name="' + code + '"]').alert(message).focus();
+                }
+                /* 服务端 captcha_check() 校验后会销毁 session 中的验证码，任何登录失败都必须换一张，否则下次提交必然提示验证码错误 */
+                var jcaptcha = statelyLoginForm.find('.captcha-img');
+                if (jcaptcha.length) {
+                    jcaptcha.attr('src', '?captcha.htm&r=' + Math.random());
+                    statelyLoginForm.find('[name="captcha"]').val('');
+                }
+                jsubmit.button('reset');
+            }
+        });
+
+        return false;
+    });
+
+</script> <?php endif; ?>
+
+
+<?php if(empty($user) && $abs_theme_stately_setting['ui_style']['login_modal']['force_show_modal']) : ?>
+<script>
+    $(document).ready(
+        () => {
+            $("#statelyLoginModal").modal("show");
+        }
+    );
+</script>
+<?php endif; ?>
+
+<!---->

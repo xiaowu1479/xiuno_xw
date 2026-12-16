@@ -1,0 +1,3 @@
+<?php /* 后台 Stately 主题样式：在 Bootstrap / 后台样式 / 夜间模式之后加载 */ ?>
+<?php $xw_admin_stately_css = '../plugin/xw_admin_stately/view/css/stately-admin.css?v='.(@filemtime(APP_PATH.'plugin/xw_admin_stately/view/css/stately-admin.css') ?: 1); ?>
+<link rel="stylesheet" href="<?php echo $xw_admin_stately_css;?>">
