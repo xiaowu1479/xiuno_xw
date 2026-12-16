@@ -57,6 +57,9 @@ if(DEBUG > 1) {
 //db_connect() OR exit($errstr);
 
 include APP_PATH.'model/plugin.func.php';
+// 旧版本更新器会把发行包内插件的 conf 覆盖为未安装；在任意入口的首个请求就从更新备份自愈，
+// 不要等到打开后台插件管理页才恢复。
+plugin_restore_states_from_backup();
 include _include(APP_PATH.'model.inc.php');
 include _include(APP_PATH.'index.inc.php');
 

@@ -70,8 +70,14 @@ function plugin_restore_states_from_backup() {
 	$marker = APP_PATH.'conf/plugin_state_restore.txt';
 	$markerName = is_file($marker) ? trim(@file_get_contents($marker)) : '';
 	$latestName = basename($latest);
+	$markerPrefix = 'v2:';
+	$latestKey = $markerPrefix.$latestName;
 	// 已处理过该备份，或备份轮转后只剩更旧的备份，不再重复恢复
-	if($markerName !== '' && strcmp($latestName, $markerName) <= 0) return;
+	// 带版本前缀：升级自愈逻辑后允许对旧标记再判断一次；没有状态重置时不会改动任何 conf。
+	if($markerName !== '' && strpos($markerName, $markerPrefix) === 0) {
+		$handledName = substr($markerName, strlen($markerPrefix));
+		if(strcmp($latestName, $handledName) <= 0) return;
+	}
 
 	// 备份必须对应本次安装/更新后的版本，避免拿旧版本备份覆盖当前状态
 	if(!empty($conf['version']) && is_file($latest.'/update_info.txt')) {
@@ -83,31 +89,19 @@ function plugin_restore_states_from_backup() {
 			}
 		}
 		if($tag !== '' && ltrim($tag, 'v') !== ltrim($conf['version'], 'v')) {
-			@file_put_contents($marker, $latestName);
+			@file_put_contents($marker, $latestKey);
 			return;
 		}
 	}
 
-	// 只有当前站点插件状态被旧更新器整体重置（全部 installed=0）时才自愈，避免拿旧备份覆盖正常站点
-	$currentInstalled = 0;
-	$curfiles = glob(APP_PATH.'plugin/*/conf.json');
-	if(!empty($curfiles)) {
-		foreach($curfiles as $curfile) {
-			$curarr = xn_json_decode(file_get_contents($curfile));
-			if(is_array($curarr) && !empty($curarr['installed'])) {
-				$currentInstalled++;
-				break;
-			}
-		}
-	}
-	if($currentInstalled > 0) {
-		@file_put_contents($marker, $latestName);
-		return;
-	}
-
+	// 旧更新器只覆盖发行包内插件的 conf，站点自己的本地插件状态可能仍保留。
+	// 不能再用“全站一个已安装插件都没有”作为条件，否则有本地插件时永远不会自愈。
+	// 只要备份中有已安装插件、而对应插件现在是未安装，就说明状态被更新器重置了。
 	$bplugin = $latest.'/plugin/';
 	$dirs = is_dir($bplugin) ? glob($bplugin.'*', GLOB_ONLYDIR) : array();
-	$restored = 0;
+	$restore = array();
+	$backup_installed = 0;
+	$reset_count = 0;
 	if(!empty($dirs)) {
 		foreach($dirs as $bdir) {
 			$dir = basename($bdir);
@@ -116,20 +110,37 @@ function plugin_restore_states_from_backup() {
 			if(!is_file($bfile) || !is_file($cfile)) continue;
 			$barr = xn_json_decode(file_get_contents($bfile));
 			if(!is_array($barr)) continue;
-			$text = file_get_contents($cfile);
-			if($text === FALSE) continue;
-			$new = $text;
-			foreach(array('installed', 'enable', 'installing') as $field) {
-				$val = isset($barr[$field]) ? intval($barr[$field]) : 0;
-				$new = preg_replace('#("'.$field.'"\s*:\s*)\d+#', '${1}'.$val, $new);
-			}
-			if($new === NULL || $new === $text) continue;
-			if(is_array(xn_json_decode($new)) && @file_put_contents($cfile, $new) !== FALSE) {
-				$restored++;
+			$ctext = file_get_contents($cfile);
+			if($ctext === FALSE) continue;
+			$carr = xn_json_decode($ctext);
+			if(!is_array($carr)) continue;
+			$restore[$dir] = array('barr'=>$barr, 'cfile'=>$cfile, 'text'=>$ctext);
+			if(!empty($barr['installed'])) {
+				$backup_installed++;
+				if(empty($carr['installed'])) $reset_count++;
 			}
 		}
 	}
-	@file_put_contents($marker, $latestName);
+	if($backup_installed == 0 || $reset_count == 0) {
+		@file_put_contents($marker, $latestKey);
+		return;
+	}
+
+	$restored = 0;
+	foreach($restore as $dir => $item) {
+		$barr = $item['barr'];
+		$text = $item['text'];
+		$new = $text;
+		foreach(array('installed', 'enable', 'installing') as $field) {
+			$val = isset($barr[$field]) ? intval($barr[$field]) : 0;
+			$new = preg_replace('#("'.$field.'"\s*:\s*)\d+#', '${1}'.$val, $new);
+		}
+		if($new === NULL || $new === $text) continue;
+		if(is_array(xn_json_decode($new)) && @file_put_contents($item['cfile'], $new) !== FALSE) {
+			$restored++;
+		}
+	}
+	@file_put_contents($marker, $latestKey);
 }
 
 // 在安装、卸载插件的时候，需要先初始化
