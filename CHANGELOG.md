@@ -1,5 +1,12 @@
 # 更新日志
 
+### v2.0.5 (2026-12-16)
+
+**修复浅色/深色模式切换时的布局尺寸差异**
+
+- 统一 `.btn`、`.nav-link` 的 `inline-flex` 布局，以及 `.dropdown-item`、`.card-body` 在未继承父级 CSS 变量时的内边距，解决切换深浅色时按钮、通知面板、下拉菜单和版块标签的尺寸跳动（`plugin/abs_theme_stately/view/css/bbs.css`）
+- 修复 `.dark-style .sg_sign.card` 被深色卡片规则加上边框导致签到卡高度变化（`plugin/abs_theme_stately/view/css/theme-bordered.css`）
+
 ### v2.0.4 (2026-12-16)
 
 **修复从旧版本升级后插件状态被重置的问题**
