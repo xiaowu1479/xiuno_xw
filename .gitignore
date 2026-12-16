@@ -14,6 +14,9 @@ upload/forum/*
 conf/conf.php
 conf/smtp.conf.php
 conf/plugin_state_restore.txt
+# 站点本地 Logo/图标（不随仓库与发行版分发）
+/view/img/logo1.png
+/view/img/favicon1.ico
 # 插件目录纳入仓库（随发行版分发）
 plugin/*.zip
 plugin/.test
