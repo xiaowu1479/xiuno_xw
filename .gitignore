@@ -13,6 +13,7 @@ upload/forum/*
 !upload/forum/.gitkeep
 conf/conf.php
 conf/smtp.conf.php
+conf/plugin_state_restore.txt
 # 插件目录纳入仓库（随发行版分发）
 plugin/*.zip
 plugin/.test

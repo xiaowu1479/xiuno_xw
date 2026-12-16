@@ -31,8 +31,10 @@ Xiuno 会把带插件钩子的文件编译到 `tmp/`。源码或插件改动后�
    - `git tag -a vX.Y.Z -m "vX.Y.Z: 摘要"`
    - `git push origin vX.Y.Z`
 6. **打包发行版**（可选，推荐只给"最新版本"备一份成品包）：
-   - `git archive --format=tar.gz --output=xiuno_xw_vX.Y.Z.tar.gz HEAD`
-   - 产物约 3.4MB，位于仓库根目录（已被 .gitignore 忽略，不会误提交）
+   - `powershell -ExecutionPolicy Bypass -File tool\build_release.ps1 -Version X.Y.Z`
+   - 脚本会 `git archive`、把归档内全部 `plugin/*/conf.json` 规范为 `installed=0` / `enable=0` 后再打包，产物为仓库根目录的 `xiuno_xw_vX.Y.Z.tar.gz`（已被 .gitignore 忽略，不会误提交）
+   - 打包前工作区应干净（提交后再打包）；仅临时验证可加 `-AllowDirty -Ref HEAD`
+   - 不要再用裸 `git archive` 直接出包，否则会把开发站当前已安装的插件状态带进发行版
    - `.gitattributes` 负责剔除 `tool/`、`AGENTS.md`、`.gitignore/.gitattributes`、`install/gen_post.php`、`install/alter.sql` 及未引用的静态资源
 7. **创建 GitHub Release 并上传附件**（可选，见下节）
 
@@ -83,5 +85,6 @@ Invoke-RestMethod -Method Patch -Uri "https://api.github.com/repos/xiaowu1479/xi
 ## 四、注意点
 
 - 未跟踪文件默认不纳入发行版（git archive 只含已提交文件）；如用户新增图标等资源，打包前确认是否 `git add`
+- 插件状态约定：仓库/开发站 `plugin/*/conf.json` 可保持 `installed=1`；发行包由 `tool/build_release.ps1` 统一规范为 `installed=0`/`enable=0`。更新器 `admin_update_do()` 覆盖前记录站点状态、覆盖后恢复；旧更新器首次把全站插件置 0 时，`plugin_init()` 会从 `backup/update_*` 备份自愈一次（`conf/plugin_state_restore.txt` 记录已处理备份，已 `.gitignore`）。
 - 后台「检测更新」的自动更新逻辑：下载 Release 附件（zip/tar.gz）→ 解压定位 index.php 根目录 → 覆盖主程序（备份 conf/upload/log），详见 `admin/admin.func.php`
 - 修改主题（如 zaesky_theme_light）后，`plugin/zaesky_theme_light/conf.json` 保持 `enable:1`，新增覆盖模板放 `overwrite/` 下、设置项在 `setting.php` + `view/htm/settingItem/*.htm` + `hook/lang_zh_cn_bbs.php`

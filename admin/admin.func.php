@@ -201,6 +201,52 @@ function admin_update_latest_tag($tags_url, $maxpages = 10) {
 	return admin_update_pick_tag($all);
 }
 
+// 读取当前站点插件 conf.json 的安装/启用状态。
+// 发行包内的 plugin/*/conf.json 统一是未安装状态，更新覆盖前必须先记下站点原状态。
+function admin_update_plugin_states_read() {
+	$states = array();
+	$files = glob(APP_PATH.'plugin/*/conf.json');
+	if(empty($files)) return $states;
+	foreach($files as $file) {
+		$s = @file_get_contents($file);
+		if($s === FALSE) continue;
+		$arr = xn_json_decode($s);
+		if(!is_array($arr)) continue;
+		$states[basename(dirname($file))] = array(
+			'installed' => isset($arr['installed']) ? intval($arr['installed']) : 0,
+			'enable' => isset($arr['enable']) ? intval($arr['enable']) : 0,
+			'installing' => isset($arr['installing']) ? intval($arr['installing']) : 0,
+		);
+	}
+	return $states;
+}
+
+// 覆盖新版本后恢复站点原插件状态；返回恢复失败的插件目录列表。
+function admin_update_plugin_states_restore($states) {
+	$failed = array();
+	if(empty($states)) return $failed;
+	foreach($states as $dir => $state) {
+		$file = APP_PATH.'plugin/'.$dir.'/conf.json';
+		if(!is_file($file)) continue;
+		$s = @file_get_contents($file);
+		if($s === FALSE) {
+			$failed[] = $dir;
+			continue;
+		}
+		$new = preg_replace('#("installed"\s*:\s*)\d+#', '${1}'.intval($state['installed']), $s);
+		$new = preg_replace('#("enable"\s*:\s*)\d+#', '${1}'.intval($state['enable']), $new);
+		$new = preg_replace('#("installing"\s*:\s*)\d+#', '${1}'.intval($state['installing']), $new);
+		if($new === NULL || !is_array(xn_json_decode($new))) {
+			$failed[] = $dir;
+			continue;
+		}
+		if(@file_put_contents($file, $new) === FALSE) {
+			$failed[] = $dir;
+		}
+	}
+	return $failed;
+}
+
 // 一键自动更新 (XIUNO XW)：下载 -> 校验 -> 备份 -> 解压 -> 覆盖 -> 清缓存
 function admin_update_do() {
 	global $conf, $db, $time;
@@ -288,6 +334,9 @@ function admin_update_do() {
 		message(-1, lang('admin_update_bad_package'));
 	}
 
+	// 发行包内插件 conf 都是未安装状态；覆盖前记录站点原状态，覆盖后恢复。
+	$plugin_states = admin_update_plugin_states_read();
+
 	// 7. 覆盖主程序文件（保留配置/上传/临时/日志；插件目录：发行版含插件才覆盖）
 	//    排除清单（tool/、AGENTS.md、开发用资源等）一律不落地：源码包里会带这些文件，
 	//    发行版附件本身已剔除，这里再兜一层，防止以后出现带源码包的发行版。
@@ -316,6 +365,9 @@ function admin_update_do() {
 		admin_update_purge_ignore(APP_PATH, $update_ignore);
 	}
 
+	// 7.3 保留站点已有的插件安装/启用状态，避免更新后插件全变回未安装
+	$plugin_state_failed = admin_update_plugin_states_restore($plugin_states);
+
 	// 7.5 执行数据库升级脚本
 	$db_upgrade = admin_update_run_db_upgrade($srcdir);
 
@@ -339,6 +391,9 @@ function admin_update_do() {
 	$backupshown = str_replace(APP_PATH, '', $backupdir);
 	$msg .= '<br>'.lang('admin_update_backup_done', array('dir'=>$backupshown));
 	$msg .= '<br>'.lang('admin_update_cover_stat', array('count'=>count($cover_stat['copied']) + count($cover_stat['added']), 'added'=>count($cover_stat['added'])));
+	if(!empty($plugin_state_failed)) {
+		$msg .= '<br>插件状态恢复失败：'.implode(', ', $plugin_state_failed).'（请在插件管理中重新启用）';
+	}
 	if(isset($db_upgrade['msg'])) $msg .= '<br>'.$db_upgrade['msg'];
 	message(0, $msg);
 }

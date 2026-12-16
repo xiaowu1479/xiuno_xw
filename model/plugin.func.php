@@ -53,6 +53,85 @@ function _include_callback_1($m) {
 	return $r;
 }
 
+// 旧版本更新器会直接覆盖 plugin/*/conf.json（新发行包内统一为未安装状态）。
+// 若检测到更新备份中有已安装插件、而当前 conf 已被重置，则在首次请求时按备份恢复一次。
+function plugin_restore_states_from_backup() {
+	global $conf;
+	$backupdirs = glob(APP_PATH.'backup/update_*', GLOB_ONLYDIR);
+	if(empty($backupdirs)) return;
+	$latest = '';
+	foreach($backupdirs as $dir) {
+		if(!is_file($dir.'/update_info.txt')) continue;
+		if($latest === '' || strcmp(basename($dir), basename($latest)) > 0) {
+			$latest = $dir;
+		}
+	}
+	if(empty($latest)) return;
+	$marker = APP_PATH.'conf/plugin_state_restore.txt';
+	$markerName = is_file($marker) ? trim(@file_get_contents($marker)) : '';
+	$latestName = basename($latest);
+	// 已处理过该备份，或备份轮转后只剩更旧的备份，不再重复恢复
+	if($markerName !== '' && strcmp($latestName, $markerName) <= 0) return;
+
+	// 备份必须对应本次安装/更新后的版本，避免拿旧版本备份覆盖当前状态
+	if(!empty($conf['version']) && is_file($latest.'/update_info.txt')) {
+		$tag = '';
+		foreach(file($latest.'/update_info.txt', FILE_IGNORE_NEW_LINES) as $line) {
+			if(strpos($line, 'tag=') === 0) {
+				$tag = trim(substr($line, 4));
+				break;
+			}
+		}
+		if($tag !== '' && ltrim($tag, 'v') !== ltrim($conf['version'], 'v')) {
+			@file_put_contents($marker, $latestName);
+			return;
+		}
+	}
+
+	// 只有当前站点插件状态被旧更新器整体重置（全部 installed=0）时才自愈，避免拿旧备份覆盖正常站点
+	$currentInstalled = 0;
+	$curfiles = glob(APP_PATH.'plugin/*/conf.json');
+	if(!empty($curfiles)) {
+		foreach($curfiles as $curfile) {
+			$curarr = xn_json_decode(file_get_contents($curfile));
+			if(is_array($curarr) && !empty($curarr['installed'])) {
+				$currentInstalled++;
+				break;
+			}
+		}
+	}
+	if($currentInstalled > 0) {
+		@file_put_contents($marker, $latestName);
+		return;
+	}
+
+	$bplugin = $latest.'/plugin/';
+	$dirs = is_dir($bplugin) ? glob($bplugin.'*', GLOB_ONLYDIR) : array();
+	$restored = 0;
+	if(!empty($dirs)) {
+		foreach($dirs as $bdir) {
+			$dir = basename($bdir);
+			$bfile = $bdir.'/conf.json';
+			$cfile = APP_PATH.'plugin/'.$dir.'/conf.json';
+			if(!is_file($bfile) || !is_file($cfile)) continue;
+			$barr = xn_json_decode(file_get_contents($bfile));
+			if(!is_array($barr)) continue;
+			$text = file_get_contents($cfile);
+			if($text === FALSE) continue;
+			$new = $text;
+			foreach(array('installed', 'enable', 'installing') as $field) {
+				$val = isset($barr[$field]) ? intval($barr[$field]) : 0;
+				$new = preg_replace('#("'.$field.'"\s*:\s*)\d+#', '${1}'.$val, $new);
+			}
+			if($new === NULL || $new === $text) continue;
+			if(is_array(xn_json_decode($new)) && @file_put_contents($cfile, $new) !== FALSE) {
+				$restored++;
+			}
+		}
+	}
+	@file_put_contents($marker, $latestName);
+}
+
 // 在安装、卸载插件的时候，需要先初始化
 function plugin_init() {
 	global $plugin_srcfiles, $plugin_paths, $plugins, $official_plugins;
@@ -74,8 +153,10 @@ function plugin_init() {
 		}
 	}*/
 	
-	$official_plugins = plugin_official_list_cache();
-	empty($official_plugins) AND $official_plugins = array();
+	plugin_restore_states_from_backup();
+
+	// 官方插件市场已下线，不再请求 plugin.xiuno.com，插件统一走本地目录管理
+	$official_plugins = array();
 	
 	$plugin_paths = glob(APP_PATH.'plugin/*', GLOB_ONLYDIR);
 	if(is_array($plugin_paths)) {
