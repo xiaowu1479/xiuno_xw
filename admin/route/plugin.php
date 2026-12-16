@@ -28,29 +28,6 @@ if($action == 'local') {
 	
 	include _include(ADMIN_PATH."view/htm/plugin_list.htm");
 
-} elseif($action == 'official_fee' || $action == 'official_free') {
-
-	$cateid = param(2, 0);
-	$page = param(3, 1);
-	$pagesize = 10;
-	$cond = $cateid ? array('cateid'=>$cateid) : array();
-	$cond['price'] = $action == 'official_fee' ? array('>'=>0) : 0;
-			
-	// plugin category
-	$pugin_cates = array(0=>lang('pugin_cate_0'), 1=>lang('pugin_cate_1'), 2=>lang('pugin_cate_2'), 3=>lang('pugin_cate_3'), 4=>lang('pugin_cate_4'), 99=>lang('pugin_cate_99'));
-
-	$pugin_cate_html = plugin_cate_active($action, $pugin_cates, $cateid, $page);
-	
-	// official plugin
-	$total = plugin_official_total($cond);
-	$pluginlist = plugin_official_list($cond, array('pluginid'=>-1), $page, $pagesize);
-	$pagination = pagination(url("plugin-$action-$cateid-{page}"), $total, $page, $pagesize);
-	
-	$header['title']    = lang('official_plugin');
-	$header['mobile_title'] = lang('official_plugin');
-	
-	include _include(ADMIN_PATH."view/htm/plugin_list.htm");
-	
 // 给出二维码扫描后开始下载。
 } elseif($action == 'read') {
 
