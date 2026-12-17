@@ -1,5 +1,12 @@
 # 更新日志
 
+### v2.0.6 (2026-12-17)
+
+**快速回复插件支持 0 表示不限制回帖数量**
+
+- 快速回复插件设置中，将“每个帖子某用户最多回帖数”填为 `0` 时不再限制回帖；后台保存校验同步允许 `0` 并提示该用法（`plugin/lh_quick_reply_message/setting.php`、`plugin/lh_quick_reply_message/setting.htm`）
+- 回帖钩子在数量为 `0` 时跳过限制检查，原有大于 `0` 的限制逻辑保持不变（`plugin/lh_quick_reply_message/hook/post_post_start.php`）
+
 ### v2.0.5 (2026-12-16)
 
 **修复浅色/深色模式切换时的布局尺寸差异**

@@ -19,14 +19,14 @@ if ($method == 'GET') {
         $thread_quick_reply_message_config['quick_reply_message_default'] = param('quick_reply_message_default','');
         $thread_quick_reply_message_config['quick_reply_message'] = param('quick_reply_message','');
         $thread_quick_reply_message_config['post_message_error'] = param('post_message_error','');
-        $thread_quick_reply_message_config['post_message_count_by_uid'] = param('post_message_count_by_uid',0);
+        $thread_quick_reply_message_config['post_message_count_by_uid'] = intval(param('post_message_count_by_uid',0));
         
         if( empty($thread_quick_reply_message_config['quick_reply_message_default']) ){
             message(1, '请填写默认内容！');
         }elseif( empty($thread_quick_reply_message_config['post_message_error']) ){
             message(1, '请填写超出限制提示语！');
-        }elseif( intval($thread_quick_reply_message_config['post_message_count_by_uid']) == 0 ){
-            message(1, '请填写每个帖子某用户最多回复数！');
+        }elseif( $thread_quick_reply_message_config['post_message_count_by_uid'] < 0 ){
+            message(1, '每个帖子某用户最多回复数不能小于 0，填 0 表示不限制！');
         }
         
         setting_set('thread_quick_reply_message',$thread_quick_reply_message_config);
