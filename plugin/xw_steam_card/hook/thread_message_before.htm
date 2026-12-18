@@ -1,0 +1,6 @@
+<?php
+if((!isset($page) || $page == 1) && !empty($thread['steam_cards'])) {
+	include_once APP_PATH.'plugin/xw_steam_card/model/xw_steam_card.func.php';
+	echo xw_steam_card_render_section(xw_steam_card_get_thread_cards($thread));
+}
+?>

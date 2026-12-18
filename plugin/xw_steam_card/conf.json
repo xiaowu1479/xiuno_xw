@@ -1,0 +1,10 @@
+{
+    "name": "Steam 游戏卡",
+    "brief": "在首帖和主题列表展示 Steam 游戏卡片，支持搜索添加与价格快照。",
+    "version": "1.1.6",
+    "bbs_version": "4.0.4",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

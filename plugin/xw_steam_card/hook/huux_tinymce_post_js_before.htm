@@ -1,0 +1,10 @@
+<?php if(!empty($isfirst)) { ?>
+<script>
+if(typeof t_external_plugins !== 'undefined') {
+	t_external_plugins.steam = <?= json_encode(http_url_path().'plugin/xw_steam_card/view/js/steam_tinymce.js?v=1.1.6'); ?>;
+}
+if(typeof t_external_toolbar !== 'undefined' && typeof t_external_toolbar.push === 'function') {
+	t_external_toolbar.push('steam');
+}
+</script>
+<?php } ?>

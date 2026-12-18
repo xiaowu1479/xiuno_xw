@@ -1,5 +1,15 @@
 # 更新日志
 
+### v2.0.7 (2026-12-18)
+
+**新增 Steam 游戏卡插件**
+
+- 新增 `xw_steam_card` 插件 v1.1.6：发帖或编辑首帖时可通过 TinyMCE 的 Steam 按钮打开弹窗，按游戏名搜索或输入 AppID 添加游戏卡；卡片展示封面、价格、折扣、类型、开发商、发行日期、Metacritic 评分与简介，并缓存 Steam 数据 24 小时
+- 支持一次添加最多 6 张游戏卡，可上移/下移调整展示顺序、设为内容封面、自动填入帖子标题或一键清空；封面卡片会用于帖子列表的缩略图与摘要（`plugin/xw_steam_card/`）
+- 帖子表新增 `steam_cards` 字段用于保存卡片快照；插件安装/卸载时自动添加/移除字段，并兼容旧版本 v1.1.5 的卡片数据（`plugin/xw_steam_card/install.php`、`plugin/xw_steam_card/unstall.php`）
+- TinyMCE 编辑器集成 Steam 按钮，位于豆瓣按钮旁；新增 `huux_tinymce` 钩子用于加载外部插件脚本（`plugin/huux_tinymce/tinymce/init.js`、`plugin/huux_tinymce/hook/post_js.htm`）
+- 请求 Steam 接口时强制使用 IPv4，兼容默认走 IPv6 时会超时的 Windows PHP 环境
+
 ### v2.0.6 (2026-12-17)
 
 **快速回复插件支持 0 表示不限制回帖数量**

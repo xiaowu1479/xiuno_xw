@@ -1,0 +1,217 @@
+<?php if(!empty($isfirst)) { ?>
+<script id="xw_steam_card_js">
+(function($){
+	var $modal = $('#xw-sc-modal');
+	var $ed = $('#xw-sc-editor');
+	if(!$ed.length) return;
+	var max = parseInt($ed.attr('data-max'), 10) || 6;
+	var $term = $('#xw-sc-term');
+	var $btn = $ed.find('.xw-sc-search-btn');
+	var $input = $('#xw-sc-input');
+	var $cover = $('#xw-sc-cover');
+	var $selected = $ed.find('.xw-sc-selected');
+	var $results = $ed.find('.xw-sc-results');
+	var btnText = $.trim($btn.text()) || '添加';
+
+	function closeModal() {
+		$modal.removeClass('is-open').attr('aria-hidden', 'true');
+	}
+	window.xwSteamCardOpen = function() {
+		$modal.addClass('is-open').attr('aria-hidden', 'false');
+		setTimeout(function() { $term.trigger('focus'); }, 0);
+	};
+	$modal.on('click', function(e) {
+		if(e.target === this) closeModal();
+	});
+	$ed.on('click', '.xw-sc-close, .xw-sc-done', function(e) {
+		e.preventDefault();
+		closeModal();
+	});
+	$(document).on('keydown.xwSteamCard', function(e) {
+		if((e.key === 'Escape' || e.which === 27) && $modal.hasClass('is-open')) closeModal();
+	});
+
+	function ids() {
+		var arr = ($input.val() || '').split(',');
+		var out = [];
+		for(var i = 0; i < arr.length; i++) {
+			if(/^\d+$/.test(arr[i]) && out.indexOf(arr[i]) === -1) out.push(arr[i]);
+		}
+		return out;
+	}
+	function setIds(arr) {
+		$input.val(arr.join(','));
+	}
+	function coverId() {
+		var arr = ids();
+		var c = String($cover.val() || '');
+		if(arr.indexOf(c) === -1) c = arr.length ? arr[0] : '';
+		if($cover.val() !== c) $cover.val(c);
+		return c;
+	}
+	function updateState() {
+		var arr = ids();
+		var c = coverId();
+		$selected.find('.xw-sc-sel').each(function(i) {
+			var $item = $(this);
+			var id = String($item.attr('data-appid'));
+			var isCover = id === c;
+			$item.toggleClass('is-cover', isCover);
+			$item.find('.xw-sc-cover-btn').toggleClass('is-cover', isCover).text(isCover ? '封面' : '设为封面');
+			$item.find('.xw-sc-move-up').prop('disabled', i === 0);
+			$item.find('.xw-sc-move-down').prop('disabled', i === arr.length - 1);
+		});
+	}
+	function syncOrder() {
+		var arr = [];
+		$selected.find('.xw-sc-sel').each(function() {
+			var id = String($(this).attr('data-appid'));
+			if(/^\d+$/.test(id) && arr.indexOf(id) === -1) arr.push(id);
+		});
+		setIds(arr);
+		updateState();
+	}
+	function disabled(flag, text) {
+		$btn.prop('disabled', !!flag);
+		if(text) $btn.text(text);
+		else $btn.text(btnText);
+	}
+	function makeItem(card) {
+		var id = String(card.appid);
+		var $item = $('<div class="xw-sc-sel"></div>').attr('data-appid', id).attr('data-name', card.name || '');
+		$('<img>').attr('src', card.cover).attr('alt', '').appendTo($item);
+		var $main = $('<div class="xw-sc-sel-main"></div>').appendTo($item);
+		$('<div class="xw-sc-sel-name"></div>').text(card.name || ('Steam App ' + id)).appendTo($main);
+		var meta = '#' + id;
+		if(card.price) meta += ' \u00b7 ' + card.price;
+		$('<div class="xw-sc-sel-meta"></div>').text(meta).appendTo($main);
+		var $act = $('<div class="xw-sc-sel-actions"></div>').appendTo($item);
+		$('<button type="button" class="xw-sc-cover-btn" title="设为封面">设为封面</button>').appendTo($act);
+		$('<button type="button" class="xw-sc-move-up" title="上移" aria-label="上移">\u2191</button>').appendTo($act);
+		$('<button type="button" class="xw-sc-move-down" title="下移" aria-label="下移">\u2193</button>').appendTo($act);
+		$('<button type="button" class="xw-sc-remove" title="移除" aria-label="移除">&times;</button>').appendTo($act);
+		return $item;
+	}
+	function addCard(card) {
+		if(!card || !card.appid) return;
+		var arr = ids();
+		var id = String(card.appid);
+		if(arr.indexOf(id) !== -1) {
+			alert('已添加过该游戏卡');
+			return;
+		}
+		if(arr.length >= max) {
+			alert('最多添加 ' + max + ' 个游戏卡');
+			return;
+		}
+		arr.push(id);
+		setIds(arr);
+		$selected.append(makeItem(card));
+		$results.empty();
+		$term.val('');
+		updateState();
+	}
+	function lookup(appid) {
+		disabled(true, '查询中...');
+		$.xpost(xn.url('post-xw_steam_card'), {op: 'lookup', appid: String(appid)}, function(code, message) {
+			disabled(false);
+			if(code == 0 && message && message.card) addCard(message.card);
+			else alert(code == 0 ? '没有找到该游戏' : message);
+		});
+	}
+	$btn.on('click', function() {
+		var text = $.trim($term.val());
+		if(!text) return;
+		var m = text.match(/\/app\/(\d+)/i);
+		if(m) {
+			lookup(m[1]);
+			return;
+		}
+		if(/^\d{1,10}$/.test(text)) {
+			lookup(text);
+			return;
+		}
+		disabled(true, '搜索中...');
+		$results.empty().append($('<div class="xw-sc-result xw-sc-muted"></div>').text('正在搜索 Steam...'));
+		$.xpost(xn.url('post-xw_steam_card'), {op: 'search', term: text}, function(code, message) {
+			disabled(false);
+			$results.empty();
+			if(code != 0) {
+				$results.append($('<div class="xw-sc-result"></div>').text(message));
+				return;
+			}
+			var items = (message && message.items) || [];
+			if(!items.length) {
+				$results.append($('<div class="xw-sc-result"></div>').text('未找到相关游戏'));
+				return;
+			}
+			$.each(items, function(i, item) {
+				var $row = $('<div class="xw-sc-result"></div>');
+				$('<img>').attr('src', item.cover).attr('alt', '').appendTo($row);
+				$('<span class="xw-sc-result-name"></span>').text(item.name).appendTo($row);
+				if(item.price) $('<span class="xw-sc-result-price"></span>').text(item.price).appendTo($row);
+				$row.on('click', function() { lookup(item.appid); });
+				$results.append($row);
+			});
+		});
+	});
+	$term.on('keydown', function(e) {
+		if(e.which === 13) {
+			e.preventDefault();
+			$btn.trigger('click');
+		}
+	});
+	$ed.on('click', '.xw-sc-remove', function() {
+		$(this).closest('.xw-sc-sel').remove();
+		syncOrder();
+	});
+	$ed.on('click', '.xw-sc-cover-btn', function() {
+		var $item = $(this).closest('.xw-sc-sel');
+		$cover.val(String($item.attr('data-appid')));
+		updateState();
+	});
+	$ed.on('click', '.xw-sc-move-up', function() {
+		var $item = $(this).closest('.xw-sc-sel');
+		var $prev = $item.prev('.xw-sc-sel');
+		if(!$prev.length) return;
+		$item.insertBefore($prev);
+		syncOrder();
+	});
+	$ed.on('click', '.xw-sc-move-down', function() {
+		var $item = $(this).closest('.xw-sc-sel');
+		var $next = $item.next('.xw-sc-sel');
+		if(!$next.length) return;
+		$item.insertAfter($next);
+		syncOrder();
+	});
+	$ed.on('click', '.xw-sc-clear-btn', function() {
+		if(!ids().length) return;
+		if(!window.confirm('清空所有已添加的游戏卡？')) return;
+		setIds([]);
+		$cover.val('');
+		$selected.empty();
+		$results.empty();
+		updateState();
+	});
+	$ed.on('click', '.xw-sc-autofill-btn', function() {
+		var c = coverId();
+		var $item = $selected.find('.xw-sc-sel').filter(function() {
+			return String($(this).attr('data-appid')) === c;
+		});
+		var name = $item.attr('data-name') || $.trim($item.find('.xw-sc-sel-name').text());
+		if(!c || !name) {
+			alert('请先添加 Steam 游戏卡');
+			return;
+		}
+		var $subject = $('#subject');
+		if(!$subject.length) $subject = $('input[name="subject"]').first();
+		if(!$subject.length) {
+			alert('未找到标题输入框');
+			return;
+		}
+		$subject.val(name).trigger('change').trigger('input');
+	});
+	updateState();
+})(jQuery);
+</script>
+<?php } ?>

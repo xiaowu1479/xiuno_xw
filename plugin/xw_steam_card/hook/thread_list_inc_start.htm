@@ -1,0 +1,16 @@
+<?php
+if(!empty($threadlist) && is_array($threadlist)) {
+	include_once APP_PATH.'plugin/xw_steam_card/model/xw_steam_card.func.php';
+	foreach($threadlist as $xw_steam_key => $xw_steam_thread) {
+		if(!is_array($xw_steam_thread)) continue;
+		if(empty($xw_steam_thread['steam_cards'])) continue;
+		$xw_steam_cover = xw_steam_card_get_thread_cover($xw_steam_thread);
+		if(empty($xw_steam_cover['cover'])) continue;
+		$threadlist[$xw_steam_key]['cover'] = $xw_steam_cover['cover'];
+		if(!empty($xw_steam_cover['desc'])) {
+			$threadlist[$xw_steam_key]['metadesc'] = $xw_steam_cover['desc'];
+		}
+	}
+	unset($xw_steam_key, $xw_steam_thread, $xw_steam_cover);
+}
+?>

@@ -23,7 +23,7 @@ tinymce.init({
     draggable_modal: true, // 模态框允许拖动（主要针对后续插件应用）
     image_uploadtab: false, // 不展示默认的上传标签，用xiunoimgup就可以，支持多文件/单文件上传。--powerpaste启用后会导致粘贴时卡顿，这和计算有关，好处是可以同时粘贴文字和图片。
     plugins: ['douban', 'advlist', 'anchor', 'autolink', 'autoresize', 'charmap', 'code', 'codesample', '-directionality', 'fullscreen', 'help', 'hr', 'image', '-insertdatetime', 'link', 'lists', 'media', 'paste', '-powerpaste', 'preview', 'quickbars', 'table', 'textpattern', 'toc', '-visualblocks', '-visualchars', 'xiunoimgup', 'wordcount'], // 加载的插件，-为禁用
-    toolbar: ['fontformats code | undo redo | styleselect | formatting fontcolor removeformat | alignment blockquote indentation list | imgup link media codesample table | anchor hr toc preview | other | fullscreen douban hidecontent', t_external_toolbar.join(' ')], // 界面按钮
+    toolbar: 'fontformats code | undo redo | styleselect | formatting fontcolor removeformat | alignment blockquote indentation list | imgup link media codesample table | anchor hr toc preview | other | fullscreen douban' + (t_external_toolbar.length ? ' ' + t_external_toolbar.join(' ') : '') + ' hidecontent', // 界面按钮（外部插件按钮紧邻豆瓣）
     toolbar_groups: { //按钮分组，节省空间，方便使用
         formatting: {
             icon: 'format',
@@ -90,7 +90,7 @@ tinymce.init({
     skin: xwTinyDark ? 'oxide-dark' : 'oxide',  // 夜间模式用深色皮肤，默认为 oxide
     // 内容区底色（内联样式优先级最高，压住 style.css 里的浅色）
     content_style: xwTinyDark ? 'body{background:#1e2127;color:#e6e8ec}body a{color:#4aa3ff}.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before{color:#9aa4b2}.huux-hide-box{background:#23272e;border-color:#3a4048;color:#b8bec9}.huux-hide-box--locked{background:#3a3018;border-color:#574824}.huux-hide-box--visible{background:#16362a;border-color:#1f5a43}' : '',
-    cache_suffix: '?v=2.1.20',// 缓存css/js url自动添加后缀
+    cache_suffix: '?v=2.1.21',// 缓存css/js url自动添加后缀
     //////////////////////////////////////豆瓣信息获取插件设置////////////////////////////////////////////////////////////////////////
     douban_api_key: 'demo123123', // 请勿更改！！！！！
     style_option:  '1', // 1=优美横版样式 2=传统样式
